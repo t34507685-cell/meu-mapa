@@ -7,15 +7,15 @@
   <meta name="theme-color" content="#111827" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <title>Meu Mapa e Rota</title>
+  <title>Mapa de Bagé</title>
   <link rel="stylesheet" href="https://unpkg.com" />
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
     html, body { width: 100%; height: 100%; overflow: hidden; background: #111827; color: #f9fafb; }
     #map { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 1; background: #1f2937; }
     .top-bar { position: fixed; top: 12px; left: 12px; right: 12px; z-index: 20; display: flex; align-items: center; gap: 10px; pointer-events: none; }
-    .icon-btn { width: 46px; height: 46px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.14); background: rgba(17,24,39,0.94); color: #fff; font-size: 20px; display: flex; align-items: center; justify-content: center; box-shadow: 0 6px 20px rgba(0,0,0,0.4); cursor: pointer; pointer-events: auto; flex-shrink: 0; }
-    .status-pill { pointer-events: auto; background: rgba(17,24,39,0.92); border: 1px solid rgba(255,255,255,0.14); padding: 10px 14px; border-radius: 999px; font-size: 13px; color: #d1d5db; box-shadow: 0 6px 20px rgba(0,0,0,0.35); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: calc(100% - 60px); }
+    .icon-btn { width: 46px; height: 46px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.16); background: rgba(17,24,39,0.94); color: #fff; font-size: 20px; display: flex; align-items: center; justify-content: center; box-shadow: 0 6px 20px rgba(0,0,0,0.4); cursor: pointer; pointer-events: auto; flex-shrink: 0; }
+    .status-pill { pointer-events: auto; background: rgba(17,24,39,0.92); border: 1px solid rgba(255,255,255,0.16); padding: 10px 14px; border-radius: 999px; font-size: 13px; color: #d1d5db; box-shadow: 0 6px 20px rgba(0,0,0,0.35); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: calc(100% - 60px); }
     .gps-btn { position: fixed; right: 14px; bottom: 248px; z-index: 18; }
     .bottom-sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; background: #111827; border-top-left-radius: 22px; border-top-right-radius: 22px; padding: 10px 16px 18px; box-shadow: 0 -10px 30px rgba(0,0,0,0.55); border-top: 1px solid rgba(255,255,255,0.08); max-height: 75vh; overflow-y: auto; }
     .handle { width: 42px; height: 4px; border-radius: 999px; background: #374151; margin: 0 auto 12px; }
@@ -42,7 +42,8 @@
     .drawer-header { padding-bottom: 16px; border-bottom: 1px solid #1f2937; margin-bottom: 14px; }
     .drawer-title { font-size: 19px; font-weight: 800; }
     .drawer-sub { font-size: 12px; color: #9ca3af; margin-top: 3px; }
-    .menu-item { width: 100%; text-align: left; background: transparent; border: none; color: #f3f4f6; padding: 13px 12px; border-radius: 12px; font-size: 15px; cursor: pointer; }
+    .drawer-section { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: #9ca3af; margin: 14px 12px 6px; }
+    .menu-item { width: 100%; text-align: left; background: transparent; border: none; color: #f3f4f6; padding: 12px; border-radius: 12px; font-size: 15px; cursor: pointer; }
     .menu-item:active, .menu-item.active { background: #1f2937; color: #34d399; }
     .modal { position: fixed; inset: 0; z-index: 60; background: #111827; display: none; flex-direction: column; padding: 16px; overflow-y: auto; }
     .modal.open { display: flex; }
@@ -57,86 +58,53 @@
   </style>
 </head>
 <body class="notranslate">
-  <div id="map"></div>
-  <div class="top-bar">
-    <button class="icon-btn" id="btnMenu" type="button" aria-label="Abrir menu">&#9776;</button>
-    <div class="status-pill" id="statusPill">Toque no mapa ou digite a rota</div>
-  </div>
-  <button class="icon-btn gps-btn" id="btnGps" type="button" title="Minha localização">&#9678;</button>
-  <div class="bottom-sheet">
-    <div class="handle"></div>
-    <div class="input-group">
-      <div class="input-row">
-        <span class="dot origem"></span>
-        <input type="text" id="inputOrigem" placeholder="Origem (ex: São Martins, Bagé)" />
-        <button class="mini-btn" id="btnUsarGps" type="button">GPS</button>
-      </div>
-      <div class="input-row">
-        <span class="dot destino"></span>
-        <input type="text" id="inputDestino" placeholder="Para onde você vai?" />
-      </div>
-    </div>
-    <div class="actions-row">
-      <button class="btn-primary" id="btnCalcular" type="button">Traçar rota e calcular</button>
-      <button class="btn-secondary" id="btnLimpar" type="button">Limpar</button>
-    </div>
-    <div class="result-card" id="resultCard">
-      <div class="result-grid">
-        <div>
-          <div class="meta-text" id="resDistancia">0,00 km</div>
-          <div class="meta-text" id="resTempo">Tempo estimado: 0 min (não cobrado)</div>
-          <span class="badge-min" id="badgeMinimo" style="display:none;">Corrida mínima aplicada</span>
-        </div>
-        <div class="price-big" id="resPreco">R$ 0,00</div>
-      </div>
-      <div class="actions-row">
-        <button class="btn-secondary" id="btnSalvarCorrida" style="flex:1;" type="button">Salvar no histórico</button>
-      </div>
-    </div>
-    <p class="hint-text">Dica: 1º toque no mapa marca a Origem; 2º toque marca o Destino.</p>
-  </div>
-  <div class="overlay" id="overlay"></div>
-  <nav class="drawer" id="drawer">
-    <div class="drawer-header">
-      <div class="drawer-title">Meu App de Mapa</div>
-      <div class="drawer-sub" id="resumoTarifa">R$ 3,28/km • Mínimo R$ 8,00</div>
-    </div>
-    <button class="menu-item active" id="navMapa" type="button">Mapa e Rota</button>
-    <button class="menu-item" id="navHistorico" type="button">Histórico de Corridas</button>
-    <button class="menu-item" id="navConfig" type="button">Configurar Preços</button>
-  </nav>
-  <section class="modal" id="modalHistorico">
-    <div class="modal-header">
-      <h2>Histórico salvo</h2>
-      <button class="btn-secondary" id="fecharHistorico" type="button">Fechar</button>
-    </div>
-    <div id="listaHistorico"></div>
-    <button class="btn-secondary" id="btnLimparHistorico" type="button" style="margin-top:8px;">Apagar todo o histórico</button>
-  </section>
-  <section class="modal" id="modalConfig">
-    <div class="modal-header">
-      <h2>Configurar tarifa</h2>
-      <button class="btn-secondary" id="fecharConfig" type="button">Fechar</button>
-    </div>
-    <div class="field">
-      <label for="cfgFixo">Valor fixo inicial (R$)</label>
-      <input type="number" id="cfgFixo" step="0.01" min="0" />
-    </div>
-    <div class="field">
-      <label for="cfgKm">Valor por km rodado (R$)</label>
-      <input type="number" id="cfgKm" step="0.01" min="0" />
-    </div>
-    <div class="field">
-      <label for="cfgMinimo">Corrida mínima (R$)</label>
-      <input type="number" id="cfgMinimo" step="0.01" min="0" />
-    </div>
-    <p class="meta-text" style="margin-bottom:14px;">Cálculo ponto a ponto apenas por distância (tempo parado não entra na conta).</p>
-    <button class="btn-primary" id="btnSalvarConfig" type="button" style="width:100%;">Salvar valores</button>
-  </section>
+  <div id="app"></div>
   <script src="https://unpkg.com"></script>
   <script>
-    const statusPill = document.getElementById("statusPill");
-    const drawer = document.getElementById("drawer");
-    const overlay = document.getElementById("overlay");
-    const modalHistorico = document.getElementById("modalHistorico");
-    const modalConfig = document.getElementById("modalConfig");
+    document.getElementById("app").innerHTML = [
+      '<div id="map"></div>',
+      '<div class="top-bar">',
+      '  <div class="icon-btn" id="btnMenu">&#9776;</div>',
+      '  <div class="status-pill" id="statusPill">Bagé inteiro • Toque ou digite a rota</div>',
+      '</div>',
+      '<div class="icon-btn gps-btn" id="btnGps">&#9678;</div>',
+      '<div class="bottom-sheet">',
+      '  <div class="handle"></div>',
+      '  <div class="input-group">',
+      '    <div class="input-row"><span class="dot origem"></span><input type="text" id="inputOrigem" placeholder="Origem em Bagé (ex: São Martins)" /><div class="mini-btn" id="btnUsarGps">GPS</div></div>',
+      '    <div class="input-row"><span class="dot destino"></span><input type="text" id="inputDestino" placeholder="Destino em Bagé (ex: Santa Tecla)" /></div>',
+      '  </div>',
+      '  <div class="actions-row">',
+      '    <div class="btn-primary" id="btnCalcular" style="display:flex;align-items:center;justify-content:center;">Traçar rota e calcular</div>',
+      '    <div class="btn-secondary" id="btnLimpar" style="display:flex;align-items:center;justify-content:center;">Limpar</div>',
+      '  </div>',
+      '  <div class="result-card" id="resultCard">',
+      '    <div class="result-grid">',
+      '      <div><div class="meta-text" id="resDistancia">0,00 km</div><div class="meta-text" id="resTempo">Tempo estimado: 0 min (não cobrado)</div><span class="badge-min" id="badgeMinimo" style="display:none;">Corrida mínima aplicada</span></div>',
+      '      <div class="price-big" id="resPreco">R$ 0,00</div>',
+      '    </div>',
+      '    <div class="actions-row"><div class="btn-secondary" id="btnSalvarCorrida" style="flex:1;display:flex;align-items:center;justify-content:center;">Salvar no histórico</div></div>',
+      '  </div>',
+      '  <p class="hint-text">Dica: 1º toque no mapa marca a Origem; 2º toque marca o Destino.</p>',
+      '</div>',
+      '<div class="overlay" id="overlay"></div>',
+      '<nav class="drawer" id="drawer">',
+      '  <div class="drawer-header"><div class="drawer-title">Mapa de Bagé</div><div class="drawer-sub" id="resumoTarifa">R$ 3,28/km • Mínimo R$ 8,00</div></div>',
+      '  <div class="menu-item active" id="navMapa">Mapa e Rota</div>',
+      '  <div class="menu-item" id="navHistorico">Histórico de Corridas</div>',
+      '  <div class="menu-item" id="navConfig">Configurar Preços</div>',
+      '  <div class="drawer-section">Estilo do mapa</div>',
+      '  <div class="menu-item active" id="estiloRuas">Ruas (Esri)</div>',
+      '  <div class="menu-item" id="estiloSatelite">Satélite (Esri)</div>',
+      '  <div class="menu-item" id="estiloEscuro">Escuro (Carto)</div>',
+      '</nav>',
+      '<section class="modal" id="modalHistorico">',
+      '  <div class="modal-header"><h2>Histórico salvo</h2><div class="btn-secondary" id="fecharHistorico" style="display:flex;align-items:center;">Fechar</div></div>',
+      '  <div id="listaHistorico"></div>',
+      '  <div class="btn-secondary" id="btnLimparHistorico" style="margin-top:8px;display:flex;align-items:center;justify-content:center;">Apagar todo o histórico</div>',
+      '</section>',
+      '<section class="modal" id="modalConfig">',
+      '  <div class="modal-header"><h2>Configurar tarifa</h2><div class="btn-secondary" id="fecharConfig" style="display:flex;align-items:center;">Fechar</div></div>',
+      '  <div class="field"><label for="cfgFixo">Valor fixo inicial (R$)</label><input type="number" id="cfgFixo" step="0.01" min="0" /></div>',
+      '  <div class="field"><label for="cfgKm">Valor por km rodado (R$)</label><input type="number" id="cfgKm" step="0.01" min="0" /></div>',
+      '  <div class="field"><label for="cfgMinimo">Corrida mínima (R$)</label><input type="number" id="cfgMinimo" step="0.01" min="0" /></div>',

@@ -1,160 +1,246 @@
 <!DOCTYPE html>
 <html lang="pt-BR" translate="no">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="google" content="notranslate" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#111827" />
-  <title>Mapa de Bagé</title>
-  <link rel="stylesheet" href="https://unpkg.com" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="google" content="notranslate">
+  <title>Corrida Bagé</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; }
-    html, body, #map { width: 100%; height: 100%; overflow: hidden; background: #111827; color: #f9fafb; }
-    #map { position: fixed; inset: 0; z-index: 1; }
-    .top { position: fixed; top: 12px; left: 12px; right: 12px; z-index: 20; display: flex; gap: 10px; align-items: center; pointer-events: none; }
-    .btn-round { width: 46px; height: 46px; border-radius: 50%; background: #111827ee; border: 1px solid #374151; color: #fff; font-size: 20px; display: flex; align-items: center; justify-content: center; pointer-events: auto; flex-shrink: 0; }
-    .pill { background: #111827ee; border: 1px solid #374151; padding: 10px 14px; border-radius: 999px; font-size: 13px; color: #e5e7eb; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: auto; }
-    .gps { position: fixed; right: 14px; bottom: 240px; z-index: 18; }
-    .sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; background: #111827; border-radius: 20px 20px 0 0; padding: 14px 16px 18px; border-top: 1px solid #374151; }
-    .row { display: flex; align-items: center; gap: 8px; background: #1f2937; border: 1px solid #374151; border-radius: 12px; padding: 0 10px; height: 44px; margin-bottom: 8px; }
-    .dot { width: 10px; height: 10px; border-radius: 50%; background: #10b981; flex-shrink: 0; }
-    .dot.d { background: #f59e0b; border-radius: 2px; }
-    input { width: 100%; background: transparent; border: none; outline: none; color: #fff; font-size: 14px; }
-    .tag { background: #374151; color: #fff; padding: 6px 8px; border-radius: 8px; font-size: 12px; }
-    .actions { display: flex; gap: 8px; }
-    .go, .sec { height: 44px; border-radius: 12px; font-weight: 700; font-size: 14px; display: flex; align-items: center; justify-content: center; }
-    .go { flex: 1; background: #10b981; color: #052e16; }
-    .sec { padding: 0 14px; background: #1f2937; border: 1px solid #374151; color: #f3f4f6; }
-    .card { display: none; margin-top: 10px; background: #1f2937; border: 1px solid #10b98166; border-radius: 12px; padding: 10px 12px; }
-    .card.on { display: block; }
-    .line { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-    .price { font-size: 22px; font-weight: 800; color: #34d399; }
-    .sub { font-size: 12px; color: #d1d5db; }
-    .ov { position: fixed; inset: 0; z-index: 40; background: #0009; display: none; }
-    .ov.on { display: block; }
-    .menu { position: fixed; top: 0; left: 0; bottom: 0; width: 78%; max-width: 290px; z-index: 50; background: #111827; border-right: 1px solid #374151; padding: 18px 14px; transform: translateX(-100%); transition: 0.2s; }
-    .menu.on { transform: translateX(0); }
-    .item { padding: 12px; border-radius: 10px; margin-top: 4px; font-size: 15px; }
-    .item.on { background: #1f2937; color: #34d399; }
-    .modal { position: fixed; inset: 0; z-index: 60; background: #111827; padding: 16px; display: none; overflow-y: auto; }
-    .modal.on { display: block; }
-    .box { background: #1f2937; border: 1px solid #374151; border-radius: 10px; padding: 10px; margin-top: 10px; font-size: 13px; }
-    .field { margin-top: 12px; }
-    .field input { margin-top: 6px; height: 42px; background: #1f2937; border: 1px solid #374151; border-radius: 10px; padding: 0 10px; }
+    :root{--bg:#111827;--panel:#171f2e;--panel2:#202b3b;--muted:#9ca3af;--text:#f9fafb;--green:#10b981;--line:#344154}
+    *{box-sizing:border-box}html,body{height:100%;margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:#0b1220;color:var(--text)}
+    #map{position:fixed;inset:0;z-index:1;background:#d1d5db}
+    .topbar{position:fixed;z-index:500;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;pointer-events:none}
+    .topbar button,.fab{pointer-events:auto;border:1px solid #ffffff20;background:#172033ed;color:#fff;border-radius:14px;min-width:46px;height:46px;padding:0 13px;font-size:19px;box-shadow:0 5px 20px #0003}
+    .topbar .brand{display:flex;align-items:center;gap:9px;padding:0 14px;font-size:14px;font-weight:750;letter-spacing:.2px}
+    .brand-dot{width:9px;height:9px;border-radius:50%;background:var(--green);box-shadow:0 0 12px var(--green)}
+    .gps{position:fixed;right:14px;bottom:330px;z-index:500;width:48px;height:48px;border-radius:15px;border:1px solid #ffffff30;background:#172033ed;color:white;font-size:20px;box-shadow:0 5px 20px #0004}
+    .panel{position:fixed;z-index:400;left:0;right:0;bottom:0;background:linear-gradient(180deg,#1b2637f7,#111827 75%);border-radius:24px 24px 0 0;padding:10px 16px calc(16px + env(safe-area-inset-bottom));box-shadow:0 -12px 35px #0005;max-height:74vh;overflow-y:auto}
+    .handle{height:4px;width:42px;border-radius:9px;background:#657184;margin:0 auto 12px}
+    .panel-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+    .panel-head strong{font-size:16px}.sub{font-size:11px;color:var(--muted);margin-top:2px}
+    .mini-btn{background:#263448;border:1px solid #3a4a60;color:#e5e7eb;border-radius:10px;padding:8px 10px;font-size:12px}
+    .fields{display:grid;gap:8px}
+    .field-wrap{position:relative}
+    .field{display:flex;align-items:center;gap:10px;background:#222e40;border:1px solid #34445a;border-radius:13px;padding:0 12px;height:49px}
+    .field .pin{font-size:16px;width:16px;text-align:center}.field input{background:transparent;border:0;outline:0;color:white;width:100%;font-size:14px;min-width:0}.field input::placeholder{color:#a6b0bf}
+    .field .clear{border:0;background:none;color:#aab4c2;font-size:18px;padding:4px}
+    .suggestions{position:absolute;top:53px;left:0;right:0;z-index:800;background:#263448;border:1px solid #41516a;border-radius:12px;overflow:hidden;box-shadow:0 10px 24px #0006;max-height:190px;overflow-y:auto}
+    .suggestions button{display:block;width:100%;text-align:left;padding:11px 12px;background:none;border:0;border-bottom:1px solid #ffffff12;color:#f3f4f6;font-size:12px}
+    .suggestions button:last-child{border:0}.suggestions button:active{background:#34445a}
+    .actions{display:flex;gap:8px;margin-top:10px}.primary{flex:1;background:var(--green);border:0;border-radius:13px;color:#052e24;font-weight:800;padding:13px;font-size:14px}.secondary{background:#263448;border:1px solid #40516a;color:white;border-radius:13px;padding:0 14px;font-size:13px}
+    .fare{display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding:12px 13px;border-radius:13px;background:#0d1726;border:1px solid #2b3b50}
+    .fare small{display:block;color:var(--muted);font-size:10px;margin-bottom:3px}.fare strong{font-size:22px;color:#6ee7b7}.fare .distance{font-size:13px;color:#e5e7eb;font-weight:650}
+    .hint{font-size:11px;color:#aab4c2;margin-top:9px;line-height:1.4}
+    .drawer-backdrop{position:fixed;inset:0;background:#0008;z-index:900;display:none}.drawer{position:fixed;z-index:901;top:0;bottom:0;left:0;width:min(320px,86vw);background:#141e2d;padding:22px 17px;transform:translateX(-105%);transition:transform .25s ease;box-shadow:10px 0 35px #0005;overflow:auto}.drawer.open{transform:translateX(0)}.drawer-backdrop.open{display:block}
+    .drawer h2{font-size:18px;margin:4px 0 5px}.drawer p{font-size:12px;color:var(--muted);margin:0 0 22px}.section-label{font-size:10px;letter-spacing:1px;color:#8e9bad;font-weight:800;margin:20px 0 9px}
+    .menu-btn{display:flex;align-items:center;gap:11px;width:100%;padding:12px;background:#202c3e;border:1px solid #34445a;border-radius:12px;color:#f3f4f6;text-align:left;margin:7px 0;font-size:13px}.menu-btn.active{border-color:var(--green);background:#12352f}
+    .history-item{padding:10px 0;border-bottom:1px solid #ffffff14;font-size:12px;color:#e5e7eb}.history-item small{display:block;color:#9ca3af;margin-top:4px}
+    .screen{position:fixed;inset:0;z-index:1000;background:#111827;display:none;overflow:auto;padding:22px 18px calc(25px + env(safe-area-inset-bottom))}.screen.show{display:block}.screen-head{display:flex;align-items:center;gap:12px;margin-bottom:24px}.back{border:0;border-radius:11px;background:#263448;color:white;width:40px;height:40px;font-size:19px}.screen h2{font-size:19px;margin:0}.screen .desc{font-size:12px;color:var(--muted);line-height:1.5;margin-bottom:20px}.rate-card{background:#1c293b;border:1px solid #34445a;border-radius:15px;padding:15px;margin-bottom:12px}.rate-card label{display:block;color:#aab4c2;font-size:12px;margin-bottom:8px}.rate-card input{width:100%;border:1px solid #40516a;border-radius:10px;background:#101a29;color:white;padding:12px;font-size:17px;outline:none}.save{width:100%;padding:14px;border:0;border-radius:12px;background:var(--green);color:#052e24;font-weight:800;font-size:14px;margin-top:8px}
+    .toast{position:fixed;z-index:1200;top:70px;left:50%;transform:translateX(-50%);background:#101a29;border:1px solid #3b4b60;color:white;padding:10px 14px;border-radius:12px;font-size:12px;box-shadow:0 5px 25px #0005;display:none;max-width:90vw;text-align:center}.toast.show{display:block}
+    .leaflet-control-attribution{font-size:9px!important}.leaflet-container{font:12px system-ui}
+    @media(min-width:700px){.panel{left:18px;right:auto;bottom:18px;width:390px;border-radius:22px;max-height:75vh}.gps{bottom:30px;right:20px}.topbar{right:20px}.drawer{width:340px}}
   </style>
 </head>
-<body class="notranslate">
-  <div id="map"></div>
-  <div class="top">
-    <div class="btn-round" id="bMenu">&#9776;</div>
-    <div class="pill" id="st">Bagé inteiro • Toque ou digite</div>
+<body>
+  <div id="map" aria-label="Mapa de Bagé"></div>
+  <div class="topbar">
+    <button id="openMenu" aria-label="Abrir menu">☰</button>
+    <div class="brand"><span class="brand-dot"></span> CORRIDA BAGÉ</div>
+    <button id="resetMap" aria-label="Centralizar mapa">⌖</button>
   </div>
-  <div class="btn-round gps" id="bGps">&#9678;</div>
-  <div class="sheet">
-    <div class="row"><span class="dot"></span><input id="o" placeholder="Origem em Bagé (ex: São Martins)" /><div class="tag" id="bGps2">GPS</div></div>
-    <div class="row"><span class="dot d"></span><input id="d" placeholder="Destino em Bagé (ex: Santa Tecla)" /></div>
-    <div class="actions"><div class="go" id="bGo">Traçar rota e calcular</div><div class="sec" id="bClr">Limpar</div></div>
-    <div class="card" id="res">
-      <div class="line">
-        <div><div class="sub" id="rKm"></div><div class="sub" id="rMin"></div></div>
-        <div class="price" id="rVal"></div>
-      </div>
-      <div class="sec" id="bSave" style="margin-top:8px;">Salvar no histórico</div>
+  <button class="gps" id="gpsBtn" title="Minha localização" aria-label="Minha localização">◎</button>
+
+  <section class="panel" id="mainPanel">
+    <div class="handle"></div>
+    <div class="panel-head">
+      <div><strong>Planejar corrida</strong><div class="sub">Escolha origem e destino em Bagé</div></div>
+      <button class="mini-btn" id="swapBtn">⇅ Inverter</button>
     </div>
-  </div>
-  <div class="ov" id="ov"></div>
-  <div class="menu" id="mn">
-    <h3 style="margin-bottom:4px;">Mapa de Bagé</h3>
-    <div class="sub" id="tarifaTxt" style="margin-bottom:12px;"></div>
-    <div class="item on" id="mMap">Mapa e Rota</div>
-    <div class="item" id="mHist">Histórico</div>
-    <div class="item" id="mCfg">Configurar Preços</div>
-    <div class="sub" style="margin:14px 12px 4px;">Estilo do mapa</div>
-    <div class="item on" id="eRuas">Ruas (Esri)</div>
-    <div class="item" id="eSat">Satélite (Esri)</div>
-    <div class="item" id="eEsc">Escuro (Carto)</div>
-  </div>
-  <div class="modal" id="modH">
-    <div class="line"><h3>Histórico</h3><div class="sec" id="fH">Fechar</div></div>
-    <div id="lH"></div>
-    <div class="sec" id="clrH" style="margin-top:10px;">Apagar histórico</div>
-  </div>
-  <div class="modal" id="modC">
-    <div class="line"><h3>Tarifa</h3><div class="sec" id="fC">Fechar</div></div>
-    <div class="field"><div class="sub">Fixo inicial (R$)</div><input type="number" id="cFixo" step="0.01" /></div>
-    <div class="field"><div class="sub">Por km (R$)</div><input type="number" id="cKm" step="0.01" /></div>
-    <div class="field"><div class="sub">Mínimo (R$)</div><input type="number" id="cMin" step="0.01" /></div>
-    <div class="go" id="sC" style="margin-top:14px;">Salvar</div>
-  </div>
-  <script src="https://unpkg.com"></script>
+    <div class="fields">
+      <div class="field-wrap">
+        <div class="field"><span class="pin" style="color:#34d399">●</span><input id="origin" type="search" placeholder="Origem" autocomplete="off"><button class="clear" data-clear="origin" aria-label="Limpar origem">×</button></div>
+        <div class="suggestions" id="originSuggestions" hidden></div>
+      </div>
+      <div class="field-wrap">
+        <div class="field"><span class="pin" style="color:#fb7185">●</span><input id="destination" type="search" placeholder="Destino" autocomplete="off"><button class="clear" data-clear="destination" aria-label="Limpar destino">×</button></div>
+        <div class="suggestions" id="destinationSuggestions" hidden></div>
+      </div>
+    </div>
+    <div class="actions"><button class="primary" id="routeBtn">Calcular corrida</button><button class="secondary" id="mapPickBtn">Marcar no mapa</button></div>
+    <div class="fare">
+      <div><small>VALOR ESTIMADO</small><strong id="price">R$ 0,00</strong></div>
+      <div style="text-align:right"><small>DISTÂNCIA DA ROTA</small><div class="distance" id="distance">— km</div></div>
+    </div>
+    <div class="hint" id="hint">Toque em um campo e pesquise um endereço, ou use “Marcar no mapa”. O cálculo não considera tempo parado.</div>
+  </section>
+
+  <div class="drawer-backdrop" id="backdrop"></div>
+  <aside class="drawer" id="drawer">
+    <h2>Corrida Bagé</h2><p>Mapa e estimativa de tarifa</p>
+    <div class="section-label">ESTILO DO MAPA</div>
+    <button class="menu-btn active" data-layer="street">🗺️ <span>Esri World Street Map</span></button>
+    <button class="menu-btn" data-layer="satellite">🛰️ <span>Esri World Imagery</span></button>
+    <button class="menu-btn" data-layer="dark">🌙 <span>Carto Dark All</span></button>
+    <div class="section-label">CORRIDAS</div>
+    <button class="menu-btn" id="showHistory">🕘 <span>Histórico salvo</span></button>
+    <button class="menu-btn" id="editFare">⚙️ <span>Editar tarifa</span></button>
+    <div class="section-label">COMO USAR</div>
+    <p>Selecione os endereços pela busca ou marque os pontos diretamente no mapa. O trajeto é calculado pela malha viária disponível.</p>
+  </aside>
+
+  <section class="screen" id="historyScreen">
+    <div class="screen-head"><button class="back" data-close>‹</button><h2>Histórico de corridas</h2></div>
+    <p class="desc">As últimas corridas calculadas ficam salvas somente neste dispositivo.</p>
+    <div id="historyList"></div>
+    <button class="save" id="clearHistory" style="background:#334155;color:white">Apagar histórico</button>
+  </section>
+
+  <section class="screen" id="fareScreen">
+    <div class="screen-head"><button class="back" data-close>‹</button><h2>Editar tarifa</h2></div>
+    <p class="desc">A estimativa considera somente a distância da rota de carro. Não há cobrança por tempo parado.</p>
+    <div class="rate-card"><label for="baseFare">Valor fixo inicial (R$)</label><input id="baseFare" type="number" min="0" step="0.01" value="0.00"></div>
+    <div class="rate-card"><label for="perKm">Valor por quilômetro (R$)</label><input id="perKm" type="number" min="0" step="0.01" value="3.28"></div>
+    <div class="rate-card"><label for="minimumFare">Corrida mínima (R$)</label><input id="minimumFare" type="number" min="0" step="0.01" value="8.00"></div>
+    <button class="save" id="saveFare">Salvar tarifa</button>
+    <p class="hint">Fórmula: maior valor entre a corrida mínima e (valor inicial + distância em km × valor por km).</p>
+  </section>
+  <div class="toast" id="toast" role="status"></div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
   <script>
-    var g = function (id) { return document.getElementById(id); };
-    var cfg = JSON.parse(localStorage.getItem("bageCfg") || "null") || { fixo: 0, km: 3.28, min: 8 };
-    var hist = JSON.parse(localStorage.getItem("bageHist") || "[]");
-    var brl = function (v) { return Number(v).toLocaleString("pt-BR", { style: "currency", currency: "BRL" }); };
-    var attTxt = function () { g("tarifaTxt").textContent = brl(cfg.km) + "/km • Mín. " + brl(cfg.min); };
-    attTxt();
-    var fechaM = function () { g("mn").classList.remove("on"); g("ov").classList.remove("on"); };
-    g("bMenu").onclick = function () { g("mn").classList.add("on"); g("ov").classList.add("on"); };
-    g("ov").onclick = fechaM;
-    g("mMap").onclick = fechaM;
-    g("mHist").onclick = function () {
-      fechaM();
-      g("lH").innerHTML = hist.length ? hist.map(function (x) {
-        return '<div class="box"><b>' + x.v + '</b> • ' + x.k + ' km<br>De: ' + x.o + '<br>Para: ' + x.d + '<br>' + x.t + '</div>';
-      }).join("") : '<div class="box">Nenhuma corrida salva.</div>';
-      g("modH").classList.add("on");
+  (() => {
+    'use strict';
+    const BOUNDS = L.latLngBounds([-31.95,-54.75],[-30.78,-53.55]);
+    const CENTER = [-31.3314,-54.1069];
+    const BBOX = '-54.75,-31.95,-53.55,-30.78';
+    const $ = id => document.getElementById(id);
+    const money = n => Number(n).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+    const read = (key, fallback) => { try { const v=localStorage.getItem(key); return v?JSON.parse(v):fallback; } catch(e){ return fallback; } };
+    let fare = read('cb_fare',{base:0,perKm:3.28,min:8});
+    let history = read('cb_history',[]);
+    let origin = null, destination = null, routeLine = null, originMarker = null, destinationMarker = null, pickMode = null, searchTimers = {};
+    const map = L.map('map',{zoomControl:false,minZoom:10,maxZoom:19,maxBounds:BOUNDS,maxBoundsViscosity:1,zoomSnap:.5}).setView(CENTER,13);
+    L.control.zoom({position:'topright'}).addTo(map);
+    const layers = {
+      street:L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Tiles © Esri'}),
+      satellite:L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Tiles © Esri'}),
+      dark:L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',{subdomains:'abcd',maxZoom:19,attribution:'© OpenStreetMap © CARTO'})
     };
-    g("fH").onclick = function () { g("modH").classList.remove("on"); };
-    g("clrH").onclick = function () { hist = []; localStorage.removeItem("bageHist"); g("mHist").onclick(); };
-    g("mCfg").onclick = function () {
-      fechaM();
-      g("cFixo").value = cfg.fixo;
-      g("cKm").value = cfg.km;
-      g("cMin").value = cfg.min;
-      g("modC").classList.add("on");
-    };
-    g("fC").onclick = function () { g("modC").classList.remove("on"); };
-    g("sC").onclick = function () {
-      cfg = { fixo: +g("cFixo").value || 0, km: +g("cKm").value || 0, min: +g("cMin").value || 0 };
-      localStorage.setItem("bageCfg", JSON.stringify(cfg));
-      attTxt();
-      g("modC").classList.remove("on");
-      if (p1 && p2) rota();
-    };
-    var lim = L.latLngBounds([-31.95, -54.75], [-30.78, -53.55]);
-    var map = L.map("map", { zoomControl: false, minZoom: 10, maxZoom: 19, maxBounds: lim, maxBoundsViscosity: 1 }).setView([-31.3314, -54.1069], 13);
-    var lay = {
-      r: L.tileLayer("https://arcgisonline.com{z}/{y}/{x}", { maxZoom: 19 }),
-      s: L.tileLayer("https://arcgisonline.com{z}/{y}/{x}", { maxZoom: 19 }),
-      e: L.tileLayer("https://{s}about:sanitized{z}/{x}/{y}{r}.png", { subdomains: "abcd", maxZoom: 19 })
-    };
-    var cur = lay.r.addTo(map);
-    var setLay = function (k, id) {
-      map.removeLayer(cur);
-      cur = lay[k].addTo(map);
-      ["eRuas", "eSat", "eEsc"].forEach(function (i) { g(i).classList.toggle("on", i === id); });
-      fechaM();
-    };
-    g("eRuas").onclick = function () { setLay("r", "eRuas"); };
-    g("eSat").onclick = function () { setLay("s", "eSat"); };
-    g("eEsc").onclick = function () { setLay("e", "eEsc"); };
-    var p1 = null, p2 = null, m1 = null, m2 = null, rl = null, ult = null;
-    var setP = function (n, lat, lon, txt) {
-      if (n === 1) {
-        p1 = [lat, lon];
-        if (m1) map.removeLayer(m1);
-        m1 = L.circleMarker(p1, { radius: 8, color: "#fff", fillColor: "#10b981", fillOpacity: 1 }).addTo(map);
-        if (txt) g("o").value = txt;
-      } else {
-        p2 = [lat, lon];
-        if (m2) map.removeLayer(m2);
-        m2 = L.circleMarker(p2, { radius: 8, color: "#fff", fillColor: "#f59e0b", fillOpacity: 1 }).addTo(map);
-        if (txt) g("d").value = txt;
-      }
-    };
-    map.on("click", function (ev) {
-      var la = ev.latlng.lat, lo = ev.latlng.lng, lb = la.toFixed(5) + ", " + lo.toFixed(5);
-      if (!p1) { setP(1, la, lo, lb); g("st").textContent = "Origem marcada. Toque no destino."; }
-      else { setP(2, la, lo, lb); rota(); }
+    layers.street.addTo(map);
+    map.setMaxBounds(BOUNDS);
+    function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>t.classList.remove('show'),2600);}
+    function closeDrawer(){ $('drawer').classList.remove('open');$('backdrop').classList.remove('open'); }
+    $('openMenu').onclick=()=>{$('drawer').classList.add('open');$('backdrop').classList.add('open');};
+    $('backdrop').onclick=closeDrawer;
+    $('resetMap').onclick=()=>map.setView(CENTER,13);
+    document.querySelectorAll('[data-layer]').forEach(btn=>btn.onclick=()=>{
+      Object.values(layers).forEach(l=>map.removeLayer(l));layers[btn.dataset.layer].addTo(map);
+      document.querySelectorAll('[data-layer]').forEach(b=>b.classList.toggle('active',b===btn));closeDrawer();
     });
+    function updateMarkers(){
+      if(originMarker)map.removeLayer(originMarker);if(destinationMarker)map.removeLayer(destinationMarker);
+      if(origin)originMarker=L.marker(origin.latlng,{title:'Origem'}).addTo(map).bindPopup('Origem: '+origin.name);
+      if(destination)destinationMarker=L.marker(destination.latlng,{title:'Destino'}).addTo(map).bindPopup('Destino: '+destination.name);
+    }
+    function setPoint(which,latlng,name){
+      const point={latlng:[latlng.lat,latlng.lng],name:name||`${latlng.lat.toFixed(5)}, ${latlng.lng.toFixed(5)}`};
+      if(which==='origin'){origin=point;$('origin').value=point.name;}else{destination=point;$('destination').value=point.name;}
+      updateMarkers();clearRoute();
+    }
+    function clearRoute(){if(routeLine){map.removeLayer(routeLine);routeLine=null;}$('price').textContent=money(0);$('distance').textContent='— km';}
+    $('mapPickBtn').onclick=()=>{
+      pickMode=origin?'destination':'origin';
+      toast(pickMode==='origin'?'Toque no mapa para marcar a origem.':'Toque no mapa para marcar o destino.');
+      $('hint').textContent='Toque no mapa para marcar '+(pickMode==='origin'?'a origem':'o destino')+'.';
+    };
+    map.on('click',e=>{if(!pickMode){toast('Toque em “Marcar no mapa” para escolher origem ou destino.');return;}
+      setPoint(pickMode,e.latlng,pickMode==='origin'?'Ponto de origem no mapa':'Ponto de destino no mapa');toast(pickMode==='origin'?'Origem marcada.':'Destino marcado.');pickMode=null;
+    });
+    document.querySelectorAll('[data-clear]').forEach(b=>b.onclick=()=>{const id=b.dataset.clear;$(id).value='';if(id==='origin')origin=null;else destination=null;updateMarkers();clearRoute();$(id+'Suggestions').hidden=true;});
+    $('swapBtn').onclick=()=>{const a=origin;origin=destination;destination=a;$('origin').value=origin?.name||'';$('destination').value=destination?.name||'';updateMarkers();clearRoute();};
+    async function photonSearch(q){
+      const url='https://photon.komoot.io/api/?q='+encodeURIComponent(q)+'&limit=7&lang=pt&bbox='+BBOX;
+      const res=await fetch(url);if(!res.ok)throw new Error('Falha na busca');const data=await res.json();
+      return (data.features||[]).filter(f=>BOUNDS.contains([f.geometry.coordinates[1],f.geometry.coordinates[0]]));
+    }
+    function featureName(f){
+      const p=f.properties||{};return [p.name,p.street,p.housenumber,p.suburb||p.district,p.city||p.locality].filter(Boolean).join(', ');
+    }
+    ['origin','destination'].forEach(id=>{
+      $(id).addEventListener('input',()=>{
+        const q=$(id).value.trim(), box=$(id+'Suggestions');clearTimeout(searchTimers[id]);
+        if(q.length<3){box.hidden=true;return;}
+        searchTimers[id]=setTimeout(async()=>{
+          try{
+            const results=await photonSearch(q);box.innerHTML='';
+            if(!results.length){box.innerHTML='<button type="button">Nenhum resultado encontrado em Bagé.</button>';}
+            results.forEach(f=>{
+              const name=featureName(f)||'Local encontrado';const btn=document.createElement('button');btn.type='button';btn.textContent=name;
+              btn.onclick=()=>{const c=f.geometry.coordinates;setPoint(id,[c[1],c[0]],name);box.hidden=true;map.setView([c[1],c[0]],16);};
+              box.appendChild(btn);
+            });box.hidden=false;
+          }catch(e){box.innerHTML='<button type="button">Não foi possível buscar. Tente novamente.</button>';box.hidden=false;}
+        },350);
+      });
+      $(id).addEventListener('keydown',e=>{if(e.key==='Escape')$(id+'Suggestions').hidden=true;});
+    });
+    document.addEventListener('click',e=>{if(!e.target.closest('.field-wrap')){ $('originSuggestions').hidden=true;$('destinationSuggestions').hidden=true;}});
+    function calcFare(km){return Math.max(Number(fare.min)||0,(Number(fare.base)||0)+km*(Number(fare.perKm)||0));}
+    async function calculateRoute(){
+      if(!origin||!destination){toast('Informe a origem e o destino primeiro.');return;}
+      const btn=$('routeBtn');btn.disabled=true;btn.textContent='Calculando…';$('hint').textContent='Consultando rota de carro…';
+      try{
+        const coords=`${origin.latlng[1]},${origin.latlng[0]};${destination.latlng[1]},${destination.latlng[0]}`;
+        const url=`https://router.project-osrm.org/route/v1/driving/${coords}?overview=full&geometries=geojson&steps=false`;
+        const res=await fetch(url);if(!res.ok)throw new Error('Serviço de rotas indisponível');const data=await res.json();
+        if(data.code!=='Ok'||!data.routes?.length)throw new Error('Não foi encontrada uma rota de carro entre os pontos.');
+        const r=data.routes[0],km=r.distance/1000,price=calcFare(km);
+        if(routeLine)map.removeLayer(routeLine);
+        routeLine=L.geoJSON(r.geometry,{style:{color:'#10b981',weight:6,opacity:.95,lineCap:'round',lineJoin:'round'}}).addTo(map);
+        map.fitBounds(routeLine.getBounds().pad(.15),{maxZoom:17});
+        $('distance').textContent=km.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})+' km';
+        $('price').textContent=money(price);$('hint').textContent='Estimativa baseada na distância da rota de carro. Sem cobrança por tempo parado.';
+        const item={from:origin.name,to:destination.name,km,price,date:new Date().toISOString()};
+        history.unshift(item);history=history.slice(0,30);localStorage.setItem('cb_history',JSON.stringify(history));
+      }catch(e){toast(e.message||'Erro ao calcular a rota.');$('hint').textContent='Confira os pontos e tente novamente.';}
+      finally{btn.disabled=false;btn.textContent='Calcular corrida';}
+    }
+    $('routeBtn').onclick=calculateRoute;
+    $('gpsBtn').onclick=()=>{
+      if(!navigator.geolocation){toast('GPS não disponível neste navegador.');return;}
+      $('gpsBtn').textContent='…';
+      navigator.geolocation.getCurrentPosition(pos=>{
+        const ll=[pos.coords.latitude,pos.coords.longitude];if(!BOUNDS.contains(ll)){toast('Sua localização está fora da área configurada de Bagé.');$('gpsBtn').textContent='◎';return;}
+        L.circleMarker(ll,{radius:8,color:'#fff',weight:3,fillColor:'#3b82f6',fillOpacity:1}).addTo(map).bindPopup('Sua localização').openPopup();map.setView(ll,17);$('gpsBtn').textContent='◎';
+      },err=>{toast(err.code===1?'Permita o acesso à localização.':'Não foi possível obter sua localização.');$('gpsBtn').textContent='◎';},{enableHighAccuracy:true,timeout:12000});
+    };
+    function showScreen(id){closeDrawer();$('mainPanel').style.display='none';$(id).classList.add('show');}
+    function hideScreens(){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('show'));$('mainPanel').style.display='';}
+    document.querySelectorAll('[data-close]').forEach(b=>b.onclick=hideScreens);
+    $('editFare').onclick=()=>{ $('baseFare').value=Number(fare.base).toFixed(2);$('perKm').value=Number(fare.perKm).toFixed(2);$('minimumFare').value=Number(fare.min).toFixed(2);showScreen('fareScreen');};
+    $('saveFare').onclick=()=>{
+      const vals=[$('baseFare').value,$('perKm').value,$('minimumFare').value].map(Number);
+      if(vals.some(v=>!Number.isFinite(v)||v<0)){toast('Informe valores válidos e não negativos.');return;}
+      fare={base:vals[0],perKm:vals[1],min:vals[2]};localStorage.setItem('cb_fare',JSON.stringify(fare));hideScreens();toast('Tarifa salva com sucesso.');
+      if(origin&&destination&&routeLine){const km=Number($('distance').textContent.replace(',','.').replace(' km',''));$('price').textContent=money(calcFare(km));}
+    };
+    function renderHistory(){
+      const list=$('historyList');list.innerHTML='';
+      if(!history.length){list.innerHTML='<p class="desc">Ainda não há corridas calculadas.</p>';return;}
+      history.forEach(item=>{
+        const el=document.createElement('div');el.className='history-item';
+        const date=new Date(item.date);const d=date.toLocaleString('pt-BR');
+        const title=document.createElement('div');title.textContent=item.from+' → '+item.to;
+        const meta=document.createElement('small');meta.textContent=`${d} · ${item.km.toLocaleString('pt-BR',{maximumFractionDigits:2})} km · ${money(item.price)}`;
+        el.append(title,meta);list.appendChild(el);
+      });
+    }
+    $('showHistory').onclick=()=>{renderHistory();showScreen('historyScreen');};
+    $('clearHistory').onclick=()=>{if(confirm('Deseja apagar todo o histórico salvo?')){history=[];localStorage.setItem('cb_history','[]');renderHistory();toast('Histórico apagado.');}};
+    // Mantém a navegação e o mapa limitados à área definida.
+    map.on('drag',()=>map.panInsideBounds(BOUNDS,{animate:false}));
+  })();
+  </script>
+</body>
+</html>

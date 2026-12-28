@@ -5,106 +5,156 @@
   <meta name="google" content="notranslate" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#111827" />
-  <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
   <title>Mapa de Bagé</title>
   <link rel="stylesheet" href="https://unpkg.com" />
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
-    html, body { width: 100%; height: 100%; overflow: hidden; background: #111827; color: #f9fafb; }
-    #map { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 1; background: #1f2937; }
-    .top-bar { position: fixed; top: 12px; left: 12px; right: 12px; z-index: 20; display: flex; align-items: center; gap: 10px; pointer-events: none; }
-    .icon-btn { width: 46px; height: 46px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.16); background: rgba(17,24,39,0.94); color: #fff; font-size: 20px; display: flex; align-items: center; justify-content: center; box-shadow: 0 6px 20px rgba(0,0,0,0.4); cursor: pointer; pointer-events: auto; flex-shrink: 0; }
-    .status-pill { pointer-events: auto; background: rgba(17,24,39,0.92); border: 1px solid rgba(255,255,255,0.16); padding: 10px 14px; border-radius: 999px; font-size: 13px; color: #d1d5db; box-shadow: 0 6px 20px rgba(0,0,0,0.35); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: calc(100% - 60px); }
-    .gps-btn { position: fixed; right: 14px; bottom: 248px; z-index: 18; }
-    .bottom-sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; background: #111827; border-top-left-radius: 22px; border-top-right-radius: 22px; padding: 10px 16px 18px; box-shadow: 0 -10px 30px rgba(0,0,0,0.55); border-top: 1px solid rgba(255,255,255,0.08); max-height: 75vh; overflow-y: auto; }
-    .handle { width: 42px; height: 4px; border-radius: 999px; background: #374151; margin: 0 auto 12px; }
-    .input-group { display: flex; flex-direction: column; gap: 8px; }
-    .input-row { display: flex; align-items: center; gap: 8px; background: #1f2937; border: 1px solid #374151; border-radius: 12px; padding: 0 10px; height: 44px; }
-    .dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
-    .dot.origem { background: #10b981; }
-    .dot.destino { background: #f59e0b; border-radius: 2px; }
-    .input-row input { width: 100%; background: transparent; border: none; outline: none; color: #f9fafb; font-size: 14px; }
-    .mini-btn { background: #374151; color: #f9fafb; border: none; border-radius: 8px; padding: 6px 8px; font-size: 12px; cursor: pointer; flex-shrink: 0; }
-    .actions-row { display: flex; gap: 8px; margin-top: 10px; }
-    .btn-primary { flex: 1; height: 46px; border: none; border-radius: 12px; background: #10b981; color: #052e16; font-weight: 700; font-size: 15px; cursor: pointer; }
-    .btn-secondary { height: 46px; padding: 0 14px; border: 1px solid #374151; border-radius: 12px; background: #1f2937; color: #e5e7eb; font-weight: 600; font-size: 14px; cursor: pointer; }
-    .result-card { display: none; margin-top: 12px; background: #1f2937; border: 1px solid rgba(16,185,129,0.35); border-radius: 14px; padding: 12px; }
-    .result-card.show { display: block; }
-    .result-grid { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
-    .price-big { font-size: 24px; font-weight: 800; color: #34d399; }
-    .meta-text { font-size: 13px; color: #d1d5db; }
-    .badge-min { display: inline-block; margin-top: 4px; font-size: 11px; padding: 2px 8px; border-radius: 999px; background: rgba(245,158,11,0.2); color: #fbbf24; }
-    .overlay { position: fixed; inset: 0; z-index: 40; background: rgba(0,0,0,0.55); display: none; }
-    .overlay.open { display: block; }
-    .drawer { position: fixed; top: 0; left: 0; bottom: 0; width: 82%; max-width: 310px; z-index: 50; background: #111827; border-right: 1px solid #374151; transform: translateX(-100%); transition: transform 0.22s ease; display: flex; flex-direction: column; padding: 20px 16px; }
-    .drawer.open { transform: translateX(0); }
-    .drawer-header { padding-bottom: 16px; border-bottom: 1px solid #1f2937; margin-bottom: 14px; }
-    .drawer-title { font-size: 19px; font-weight: 800; }
-    .drawer-sub { font-size: 12px; color: #9ca3af; margin-top: 3px; }
-    .drawer-section { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: #9ca3af; margin: 14px 12px 6px; }
-    .menu-item { width: 100%; text-align: left; background: transparent; border: none; color: #f3f4f6; padding: 12px; border-radius: 12px; font-size: 15px; cursor: pointer; }
-    .menu-item:active, .menu-item.active { background: #1f2937; color: #34d399; }
-    .modal { position: fixed; inset: 0; z-index: 60; background: #111827; display: none; flex-direction: column; padding: 16px; overflow-y: auto; }
-    .modal.open { display: flex; }
-    .modal-header { display: flex; align-items: center; justify-content: space-between; padding-bottom: 12px; border-bottom: 1px solid #1f2937; margin-bottom: 14px; }
-    .field { margin-bottom: 14px; }
-    .field label { display: block; font-size: 13px; color: #d1d5db; margin-bottom: 6px; }
-    .field input { width: 100%; height: 44px; background: #1f2937; border: 1px solid #374151; border-radius: 10px; padding: 0 12px; color: #fff; font-size: 15px; }
-    .history-item { background: #1f2937; border: 1px solid #374151; border-radius: 12px; padding: 12px; margin-bottom: 10px; }
-    .history-item strong { color: #34d399; font-size: 16px; }
-    .history-item p { font-size: 13px; color: #d1d5db; margin-top: 4px; }
-    .hint-text { font-size: 11px; color: #9ca3af; margin-top: 8px; text-align: center; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; }
+    html, body, #map { width: 100%; height: 100%; overflow: hidden; background: #111827; color: #f9fafb; }
+    #map { position: fixed; inset: 0; z-index: 1; }
+    .top { position: fixed; top: 12px; left: 12px; right: 12px; z-index: 20; display: flex; gap: 10px; align-items: center; pointer-events: none; }
+    .btn-round { width: 46px; height: 46px; border-radius: 50%; background: #111827ee; border: 1px solid #374151; color: #fff; font-size: 20px; display: flex; align-items: center; justify-content: center; pointer-events: auto; flex-shrink: 0; }
+    .pill { background: #111827ee; border: 1px solid #374151; padding: 10px 14px; border-radius: 999px; font-size: 13px; color: #e5e7eb; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: auto; }
+    .gps { position: fixed; right: 14px; bottom: 240px; z-index: 18; }
+    .sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; background: #111827; border-radius: 20px 20px 0 0; padding: 14px 16px 18px; border-top: 1px solid #374151; }
+    .row { display: flex; align-items: center; gap: 8px; background: #1f2937; border: 1px solid #374151; border-radius: 12px; padding: 0 10px; height: 44px; margin-bottom: 8px; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; background: #10b981; flex-shrink: 0; }
+    .dot.d { background: #f59e0b; border-radius: 2px; }
+    input { width: 100%; background: transparent; border: none; outline: none; color: #fff; font-size: 14px; }
+    .tag { background: #374151; color: #fff; padding: 6px 8px; border-radius: 8px; font-size: 12px; }
+    .actions { display: flex; gap: 8px; }
+    .go, .sec { height: 44px; border-radius: 12px; font-weight: 700; font-size: 14px; display: flex; align-items: center; justify-content: center; }
+    .go { flex: 1; background: #10b981; color: #052e16; }
+    .sec { padding: 0 14px; background: #1f2937; border: 1px solid #374151; color: #f3f4f6; }
+    .card { display: none; margin-top: 10px; background: #1f2937; border: 1px solid #10b98166; border-radius: 12px; padding: 10px 12px; }
+    .card.on { display: block; }
+    .line { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .price { font-size: 22px; font-weight: 800; color: #34d399; }
+    .sub { font-size: 12px; color: #d1d5db; }
+    .ov { position: fixed; inset: 0; z-index: 40; background: #0009; display: none; }
+    .ov.on { display: block; }
+    .menu { position: fixed; top: 0; left: 0; bottom: 0; width: 78%; max-width: 290px; z-index: 50; background: #111827; border-right: 1px solid #374151; padding: 18px 14px; transform: translateX(-100%); transition: 0.2s; }
+    .menu.on { transform: translateX(0); }
+    .item { padding: 12px; border-radius: 10px; margin-top: 4px; font-size: 15px; }
+    .item.on { background: #1f2937; color: #34d399; }
+    .modal { position: fixed; inset: 0; z-index: 60; background: #111827; padding: 16px; display: none; overflow-y: auto; }
+    .modal.on { display: block; }
+    .box { background: #1f2937; border: 1px solid #374151; border-radius: 10px; padding: 10px; margin-top: 10px; font-size: 13px; }
+    .field { margin-top: 12px; }
+    .field input { margin-top: 6px; height: 42px; background: #1f2937; border: 1px solid #374151; border-radius: 10px; padding: 0 10px; }
   </style>
 </head>
 <body class="notranslate">
-  <div id="app"></div>
+  <div id="map"></div>
+  <div class="top">
+    <div class="btn-round" id="bMenu">&#9776;</div>
+    <div class="pill" id="st">Bagé inteiro • Toque ou digite</div>
+  </div>
+  <div class="btn-round gps" id="bGps">&#9678;</div>
+  <div class="sheet">
+    <div class="row"><span class="dot"></span><input id="o" placeholder="Origem em Bagé (ex: São Martins)" /><div class="tag" id="bGps2">GPS</div></div>
+    <div class="row"><span class="dot d"></span><input id="d" placeholder="Destino em Bagé (ex: Santa Tecla)" /></div>
+    <div class="actions"><div class="go" id="bGo">Traçar rota e calcular</div><div class="sec" id="bClr">Limpar</div></div>
+    <div class="card" id="res">
+      <div class="line">
+        <div><div class="sub" id="rKm"></div><div class="sub" id="rMin"></div></div>
+        <div class="price" id="rVal"></div>
+      </div>
+      <div class="sec" id="bSave" style="margin-top:8px;">Salvar no histórico</div>
+    </div>
+  </div>
+  <div class="ov" id="ov"></div>
+  <div class="menu" id="mn">
+    <h3 style="margin-bottom:4px;">Mapa de Bagé</h3>
+    <div class="sub" id="tarifaTxt" style="margin-bottom:12px;"></div>
+    <div class="item on" id="mMap">Mapa e Rota</div>
+    <div class="item" id="mHist">Histórico</div>
+    <div class="item" id="mCfg">Configurar Preços</div>
+    <div class="sub" style="margin:14px 12px 4px;">Estilo do mapa</div>
+    <div class="item on" id="eRuas">Ruas (Esri)</div>
+    <div class="item" id="eSat">Satélite (Esri)</div>
+    <div class="item" id="eEsc">Escuro (Carto)</div>
+  </div>
+  <div class="modal" id="modH">
+    <div class="line"><h3>Histórico</h3><div class="sec" id="fH">Fechar</div></div>
+    <div id="lH"></div>
+    <div class="sec" id="clrH" style="margin-top:10px;">Apagar histórico</div>
+  </div>
+  <div class="modal" id="modC">
+    <div class="line"><h3>Tarifa</h3><div class="sec" id="fC">Fechar</div></div>
+    <div class="field"><div class="sub">Fixo inicial (R$)</div><input type="number" id="cFixo" step="0.01" /></div>
+    <div class="field"><div class="sub">Por km (R$)</div><input type="number" id="cKm" step="0.01" /></div>
+    <div class="field"><div class="sub">Mínimo (R$)</div><input type="number" id="cMin" step="0.01" /></div>
+    <div class="go" id="sC" style="margin-top:14px;">Salvar</div>
+  </div>
   <script src="https://unpkg.com"></script>
   <script>
-    document.getElementById("app").innerHTML = [
-      '<div id="map"></div>',
-      '<div class="top-bar">',
-      '  <div class="icon-btn" id="btnMenu">&#9776;</div>',
-      '  <div class="status-pill" id="statusPill">Bagé inteiro • Toque ou digite a rota</div>',
-      '</div>',
-      '<div class="icon-btn gps-btn" id="btnGps">&#9678;</div>',
-      '<div class="bottom-sheet">',
-      '  <div class="handle"></div>',
-      '  <div class="input-group">',
-      '    <div class="input-row"><span class="dot origem"></span><input type="text" id="inputOrigem" placeholder="Origem em Bagé (ex: São Martins)" /><div class="mini-btn" id="btnUsarGps">GPS</div></div>',
-      '    <div class="input-row"><span class="dot destino"></span><input type="text" id="inputDestino" placeholder="Destino em Bagé (ex: Santa Tecla)" /></div>',
-      '  </div>',
-      '  <div class="actions-row">',
-      '    <div class="btn-primary" id="btnCalcular" style="display:flex;align-items:center;justify-content:center;">Traçar rota e calcular</div>',
-      '    <div class="btn-secondary" id="btnLimpar" style="display:flex;align-items:center;justify-content:center;">Limpar</div>',
-      '  </div>',
-      '  <div class="result-card" id="resultCard">',
-      '    <div class="result-grid">',
-      '      <div><div class="meta-text" id="resDistancia">0,00 km</div><div class="meta-text" id="resTempo">Tempo estimado: 0 min (não cobrado)</div><span class="badge-min" id="badgeMinimo" style="display:none;">Corrida mínima aplicada</span></div>',
-      '      <div class="price-big" id="resPreco">R$ 0,00</div>',
-      '    </div>',
-      '    <div class="actions-row"><div class="btn-secondary" id="btnSalvarCorrida" style="flex:1;display:flex;align-items:center;justify-content:center;">Salvar no histórico</div></div>',
-      '  </div>',
-      '  <p class="hint-text">Dica: 1º toque no mapa marca a Origem; 2º toque marca o Destino.</p>',
-      '</div>',
-      '<div class="overlay" id="overlay"></div>',
-      '<nav class="drawer" id="drawer">',
-      '  <div class="drawer-header"><div class="drawer-title">Mapa de Bagé</div><div class="drawer-sub" id="resumoTarifa">R$ 3,28/km • Mínimo R$ 8,00</div></div>',
-      '  <div class="menu-item active" id="navMapa">Mapa e Rota</div>',
-      '  <div class="menu-item" id="navHistorico">Histórico de Corridas</div>',
-      '  <div class="menu-item" id="navConfig">Configurar Preços</div>',
-      '  <div class="drawer-section">Estilo do mapa</div>',
-      '  <div class="menu-item active" id="estiloRuas">Ruas (Esri)</div>',
-      '  <div class="menu-item" id="estiloSatelite">Satélite (Esri)</div>',
-      '  <div class="menu-item" id="estiloEscuro">Escuro (Carto)</div>',
-      '</nav>',
-      '<section class="modal" id="modalHistorico">',
-      '  <div class="modal-header"><h2>Histórico salvo</h2><div class="btn-secondary" id="fecharHistorico" style="display:flex;align-items:center;">Fechar</div></div>',
-      '  <div id="listaHistorico"></div>',
-      '  <div class="btn-secondary" id="btnLimparHistorico" style="margin-top:8px;display:flex;align-items:center;justify-content:center;">Apagar todo o histórico</div>',
-      '</section>',
-      '<section class="modal" id="modalConfig">',
-      '  <div class="modal-header"><h2>Configurar tarifa</h2><div class="btn-secondary" id="fecharConfig" style="display:flex;align-items:center;">Fechar</div></div>',
-      '  <div class="field"><label for="cfgFixo">Valor fixo inicial (R$)</label><input type="number" id="cfgFixo" step="0.01" min="0" /></div>',
-      '  <div class="field"><label for="cfgKm">Valor por km rodado (R$)</label><input type="number" id="cfgKm" step="0.01" min="0" /></div>',
-      '  <div class="field"><label for="cfgMinimo">Corrida mínima (R$)</label><input type="number" id="cfgMinimo" step="0.01" min="0" /></div>',
+    var g = function (id) { return document.getElementById(id); };
+    var cfg = JSON.parse(localStorage.getItem("bageCfg") || "null") || { fixo: 0, km: 3.28, min: 8 };
+    var hist = JSON.parse(localStorage.getItem("bageHist") || "[]");
+    var brl = function (v) { return Number(v).toLocaleString("pt-BR", { style: "currency", currency: "BRL" }); };
+    var attTxt = function () { g("tarifaTxt").textContent = brl(cfg.km) + "/km • Mín. " + brl(cfg.min); };
+    attTxt();
+    var fechaM = function () { g("mn").classList.remove("on"); g("ov").classList.remove("on"); };
+    g("bMenu").onclick = function () { g("mn").classList.add("on"); g("ov").classList.add("on"); };
+    g("ov").onclick = fechaM;
+    g("mMap").onclick = fechaM;
+    g("mHist").onclick = function () {
+      fechaM();
+      g("lH").innerHTML = hist.length ? hist.map(function (x) {
+        return '<div class="box"><b>' + x.v + '</b> • ' + x.k + ' km<br>De: ' + x.o + '<br>Para: ' + x.d + '<br>' + x.t + '</div>';
+      }).join("") : '<div class="box">Nenhuma corrida salva.</div>';
+      g("modH").classList.add("on");
+    };
+    g("fH").onclick = function () { g("modH").classList.remove("on"); };
+    g("clrH").onclick = function () { hist = []; localStorage.removeItem("bageHist"); g("mHist").onclick(); };
+    g("mCfg").onclick = function () {
+      fechaM();
+      g("cFixo").value = cfg.fixo;
+      g("cKm").value = cfg.km;
+      g("cMin").value = cfg.min;
+      g("modC").classList.add("on");
+    };
+    g("fC").onclick = function () { g("modC").classList.remove("on"); };
+    g("sC").onclick = function () {
+      cfg = { fixo: +g("cFixo").value || 0, km: +g("cKm").value || 0, min: +g("cMin").value || 0 };
+      localStorage.setItem("bageCfg", JSON.stringify(cfg));
+      attTxt();
+      g("modC").classList.remove("on");
+      if (p1 && p2) rota();
+    };
+    var lim = L.latLngBounds([-31.95, -54.75], [-30.78, -53.55]);
+    var map = L.map("map", { zoomControl: false, minZoom: 10, maxZoom: 19, maxBounds: lim, maxBoundsViscosity: 1 }).setView([-31.3314, -54.1069], 13);
+    var lay = {
+      r: L.tileLayer("https://arcgisonline.com{z}/{y}/{x}", { maxZoom: 19 }),
+      s: L.tileLayer("https://arcgisonline.com{z}/{y}/{x}", { maxZoom: 19 }),
+      e: L.tileLayer("https://{s}about:sanitized{z}/{x}/{y}{r}.png", { subdomains: "abcd", maxZoom: 19 })
+    };
+    var cur = lay.r.addTo(map);
+    var setLay = function (k, id) {
+      map.removeLayer(cur);
+      cur = lay[k].addTo(map);
+      ["eRuas", "eSat", "eEsc"].forEach(function (i) { g(i).classList.toggle("on", i === id); });
+      fechaM();
+    };
+    g("eRuas").onclick = function () { setLay("r", "eRuas"); };
+    g("eSat").onclick = function () { setLay("s", "eSat"); };
+    g("eEsc").onclick = function () { setLay("e", "eEsc"); };
+    var p1 = null, p2 = null, m1 = null, m2 = null, rl = null, ult = null;
+    var setP = function (n, lat, lon, txt) {
+      if (n === 1) {
+        p1 = [lat, lon];
+        if (m1) map.removeLayer(m1);
+        m1 = L.circleMarker(p1, { radius: 8, color: "#fff", fillColor: "#10b981", fillOpacity: 1 }).addTo(map);
+        if (txt) g("o").value = txt;
+      } else {
+        p2 = [lat, lon];
+        if (m2) map.removeLayer(m2);
+        m2 = L.circleMarker(p2, { radius: 8, color: "#fff", fillColor: "#f59e0b", fillOpacity: 1 }).addTo(map);
+        if (txt) g("d").value = txt;
+      }
+    };
+    map.on("click", function (ev) {
+      var la = ev.latlng.lat, lo = ev.latlng.lng, lb = la.toFixed(5) + ", " + lo.toFixed(5);
+      if (!p1) { setP(1, la, lo, lb); g("st").textContent = "Origem marcada. Toque no destino."; }
+      else { setP(2, la, lo, lb); rota(); }
+    });

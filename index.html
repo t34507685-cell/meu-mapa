@@ -1,164 +1,599 @@
-from pathlib import Path
 
-html = r'''<!DOCTYPE html>
-<html lang="pt-BR" translate="no">
+<!DOCTYPE html>
+<html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<meta name="google" content="notranslate">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Corrida Bagé</title>
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
 <style>
-:root{--bg:#111827;--panel:#172233;--panel2:#223047;--muted:#9ca3af;--text:#f8fafc;--green:#10b981;--line:#35445a}
-*{box-sizing:border-box}html,body{height:100%;margin:0;background:#0b1220;color:var(--text);font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}button,input{font:inherit}#map{position:fixed;inset:0;z-index:1}
-.topbar{position:fixed;z-index:500;top:11px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:center;pointer-events:none}.topbar>*{pointer-events:auto}.topbar button,.brand{height:45px;border:1px solid #ffffff24;background:#172033ed;color:#fff;border-radius:14px;box-shadow:0 5px 20px #0004}.topbar button{min-width:46px;font-size:19px}.brand{display:flex;align-items:center;gap:9px;padding:0 14px;font-size:13px;font-weight:800}.dot{width:9px;height:9px;border-radius:50%;background:var(--green)}
-.gps{position:fixed;right:13px;bottom:345px;z-index:500;width:47px;height:47px;border:1px solid #ffffff30;border-radius:14px;background:#172033ed;color:#fff;font-size:20px}
-.panel{position:fixed;z-index:400;left:0;right:0;bottom:0;max-height:78vh;overflow:auto;padding:10px 15px calc(15px + env(safe-area-inset-bottom));background:linear-gradient(180deg,#1b2637fa,#111827);border-radius:23px 23px 0 0;box-shadow:0 -12px 35px #0006}.handle{height:4px;width:42px;border-radius:8px;background:#657184;margin:0 auto 11px}.head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.head strong{font-size:16px}.muted{font-size:11px;color:var(--muted)}.smallbtn{background:#263448;border:1px solid #40516a;color:#e5e7eb;border-radius:10px;padding:8px 10px;font-size:12px}
-.fields{display:grid;gap:8px}.fieldwrap{position:relative}.field{display:flex;align-items:center;gap:9px;height:47px;padding:0 11px;border-radius:12px;background:#222e40;border:1px solid #34445a}.field input{width:100%;min-width:0;background:transparent;border:0;outline:0;color:white;font-size:13px}.field input::placeholder{color:#a6b0bf}.field button{border:0;background:none;color:#aab4c2;font-size:18px}.suggest{position:absolute;top:51px;left:0;right:0;z-index:800;background:#263448;border:1px solid #41516a;border-radius:11px;overflow:auto;max-height:180px;box-shadow:0 10px 24px #0006}.suggest button{display:block;width:100%;text-align:left;padding:10px 11px;background:none;border:0;border-bottom:1px solid #ffffff12;color:#f3f4f6;font-size:12px}
-.actions{display:flex;gap:8px;margin-top:9px}.primary,.secondary{border:0;border-radius:12px;padding:12px;font-size:13px;font-weight:750}.primary{flex:1;background:var(--green);color:#052e24}.primary:disabled{opacity:.5}.secondary{background:#263448;color:#fff;border:1px solid #40516a}
-.fare{display:flex;justify-content:space-between;align-items:center;margin-top:10px;padding:10px 12px;border-radius:12px;background:#0d1726;border:1px solid #2b3b50}.fare small{display:block;color:var(--muted);font-size:9px;margin-bottom:3px}.fare strong{font-size:21px;color:#6ee7b7}.fare .dist{font-size:13px;font-weight:700}.eta{display:flex;justify-content:space-between;gap:10px;margin-top:8px;padding:10px 12px;background:#202c3e;border:1px solid #34445a;border-radius:12px}.eta b{font-size:14px}.eta span{display:block;color:#aab4c2;font-size:9px;margin-bottom:3px}.status{font-size:11px;color:#b9c4d2;line-height:1.45;margin-top:8px}.total{display:flex;align-items:center;justify-content:space-between;margin-top:9px;padding:10px 12px;background:#0d1726;border:1px solid #2b3b50;border-radius:12px}.total small{display:block;color:#9ca3af;font-size:9px}.total strong{font-size:18px;color:#6ee7b7}.eye{background:none;border:0;color:#e5e7eb;font-size:19px;padding:4px 7px}
-.backdrop{position:fixed;inset:0;z-index:900;background:#0008;display:none}.backdrop.open{display:block}.drawer{position:fixed;z-index:901;top:0;bottom:0;left:0;width:min(320px,86vw);padding:22px 17px;background:#141e2d;transform:translateX(-105%);transition:transform .25s;overflow:auto;box-shadow:10px 0 35px #0005}.drawer.open{transform:translateX(0)}.drawer h2{font-size:18px;margin:4px 0}.drawer p{font-size:12px;color:var(--muted);line-height:1.5}.section{font-size:10px;letter-spacing:1px;color:#8e9bad;font-weight:800;margin:20px 0 8px}.menu{display:block;width:100%;text-align:left;padding:12px;margin:7px 0;background:#202c3e;border:1px solid #34445a;border-radius:11px;color:#f3f4f6;font-size:13px}.menu.active{border-color:var(--green);background:#12352f}
-.screen{position:fixed;inset:0;z-index:1000;background:#111827;display:none;overflow:auto;padding:20px 17px calc(24px + env(safe-area-inset-bottom))}.screen.show{display:block}.screenhead{display:flex;align-items:center;gap:12px;margin-bottom:19px}.back{width:40px;height:40px;border:0;border-radius:11px;background:#263448;color:#fff;font-size:20px}.screen h2{font-size:18px;margin:0}.desc{font-size:12px;color:var(--muted);line-height:1.5}.card{background:#1c293b;border:1px solid #34445a;border-radius:14px;padding:13px;margin:10px 0}.card label{display:block;color:#aab4c2;font-size:12px;margin-bottom:7px}.card input{width:100%;padding:11px;border:1px solid #40516a;border-radius:9px;background:#101a29;color:white;font-size:16px}.save{width:100%;padding:13px;border:0;border-radius:11px;background:var(--green);color:#052e24;font-weight:800;margin-top:8px}.historyitem{padding:12px 0;border-bottom:1px solid #ffffff18;font-size:12px;line-height:1.55}.historyitem strong{font-size:13px}.historyitem small{display:block;color:#aab4c2}.toast{position:fixed;z-index:1200;top:68px;left:50%;transform:translateX(-50%);display:none;max-width:90vw;padding:10px 13px;border-radius:11px;background:#101a29;border:1px solid #3b4b60;color:white;font-size:12px;text-align:center;box-shadow:0 5px 25px #0005}.toast.show{display:block}.leaflet-control-attribution{font-size:9px!important}
-@media(min-width:700px){.panel{left:18px;right:auto;bottom:18px;width:405px;max-height:78vh;border-radius:22px}.gps{bottom:25px;right:20px}.topbar{right:20px}.drawer{width:340px}}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#10151d;color:#fff}
+#map{position:fixed;inset:0;z-index:1}
+.leaflet-control-attribution{font-size:9px}
+.panel{
+ position:fixed;z-index:1000;bottom:0;left:0;right:0;
+ background:#171e29;border-radius:20px 20px 0 0;
+ box-shadow:0 -5px 25px #0008;
+ height:78vh;max-height:78vh;transition:height .25s;
+ display:flex;flex-direction:column;overflow:hidden
+}
+.panel.collapsed{height:56px;max-height:56px}
+.handle{
+ height:56px;min-height:56px;display:flex;align-items:center;
+ justify-content:center;position:relative;touch-action:none;
+ cursor:grab;border-bottom:1px solid #303b4a
+}
+.handle:before{content:"";width:42px;height:5px;background:#8492a6;border-radius:10px}
+.mini{position:absolute;left:15px;font-size:12px;color:#c7d1df}
+.panel-content{padding:14px;overflow-y:auto;flex:1}
+h2{font-size:18px;margin:0 0 12px}
+input{
+ width:100%;padding:13px;margin:5px 0 9px;border-radius:9px;
+ border:1px solid #39475b;background:#0f1621;color:white;font-size:15px
+}
+button{
+ border:0;border-radius:9px;padding:12px 14px;font-weight:bold;
+ background:#2878e8;color:white;font-size:14px;cursor:pointer
+}
+button.secondary{background:#354357}
+button.green{background:#16864e}
+button.red{background:#b73b42}
+button:disabled{opacity:.5}
+.buttons{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.buttons button{flex:1}
+.card{
+ background:#222d3c;padding:12px;border-radius:12px;margin:8px 0
+}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.stat{background:#222d3c;border-radius:10px;padding:12px}
+.stat small{color:#aab8ca}
+.stat strong{display:block;font-size:20px;margin-top:5px}
+.muted{font-size:12px;color:#aab8ca}
+#suggestions{background:#263447;border-radius:8px;overflow:hidden}
+.suggestion{padding:11px;border-bottom:1px solid #455268;font-size:13px}
+#floatingConfirm{
+ display:none;position:fixed;z-index:1100;bottom:68px;left:12px;right:12px;
+ box-shadow:0 3px 15px #0008
+}
+#status{font-size:12px;color:#a9c9ff;margin:8px 0}
+select{background:#263447;color:white;border:0;padding:9px;border-radius:8px}
+hr{border:0;border-top:1px solid #39475b;margin:14px 0}
 </style>
 </head>
+
 <body>
-<div id="map" aria-label="Mapa de Bagé"></div>
-<div class="topbar"><button id="openMenu" aria-label="Menu">☰</button><div class="brand"><i class="dot"></i> CORRIDA BAGÉ</div><button id="resetMap" aria-label="Centralizar">⌖</button></div>
-<button class="gps" id="gpsBtn" title="Minha localização">◎</button>
-<section class="panel" id="mainPanel">
- <div class="handle"></div>
- <div class="head"><div><strong>Planejar corrida</strong><div class="muted" id="panelSub">Escolha origem e destino em Bagé</div></div><button class="smallbtn" id="swapBtn">⇅ Inverter</button></div>
- <div class="fields">
-  <div class="fieldwrap"><div class="field"><span style="color:#34d399">●</span><input id="origin" type="search" placeholder="Origem — rua, número ou bairro" autocomplete="off"><button data-clear="origin">×</button></div><div class="suggest" id="originSuggestions" hidden></div></div>
-  <div class="fieldwrap"><div class="field"><span style="color:#fb7185">●</span><input id="destination" type="search" placeholder="Destino — rua, número ou bairro" autocomplete="off"><button data-clear="destination">×</button></div><div class="suggest" id="destinationSuggestions" hidden></div></div>
+<div id="map"></div>
+
+<div id="floatingConfirm">
+ <button class="green" style="width:100%" onclick="finishTrip()">
+ Confirmar chegada e finalizar
+ </button>
+</div>
+
+<section class="panel" id="panel">
+ <div class="handle" id="handle">
+  <span class="mini" id="miniSummary">Corrida Bagé • GPS desligado</span>
  </div>
- <div class="actions"><button class="primary" id="routeBtn">Consultar rota e tarifa</button><button class="secondary" id="mapPickBtn">Marcar no mapa</button></div>
- <div class="fare"><div><small>VALOR ESTIMADO</small><strong id="price">R$ 0,00</strong></div><div style="text-align:right"><small>DISTÂNCIA PLANEJADA</small><div class="dist" id="distance">— km</div></div></div>
- <div class="eta"><div><span>TEMPO RESTANTE</span><b id="etaMinutes">— min</b></div><div style="text-align:right"><span>CHEGADA PREVISTA</span><b id="etaClock">—:—</b></div></div>
- <div class="actions"><button class="primary" id="startBtn" disabled>Iniciar viagem</button><button class="secondary" id="finishBtn" disabled>Confirmar chegada e finalizar</button></div>
- <div class="status" id="hint">Busque os endereços ou marque os pontos no mapa. A tarifa é calculada por distância, sem cobrança por tempo parado.</div>
- <div class="total"><div><small>FATURAMENTO TOTAL</small><strong id="totalValue">R$ 0,00</strong></div><button class="eye" id="eyeBtn" aria-label="Ocultar faturamento">◉</button></div>
+
+ <div class="panel-content">
+  <h2>Corrida Bagé</h2>
+
+  <label class="muted">Ponto de partida</label>
+  <input id="origin" placeholder="Digite rua, número ou bairro de partida">
+
+  <label class="muted">Ponto de chegada</label>
+  <input id="destination" placeholder="Digite o destino">
+
+  <div id="suggestions"></div>
+
+  <div class="buttons">
+   <button onclick="searchAddress('origin')">Buscar partida</button>
+   <button onclick="searchAddress('destination')">Buscar destino</button>
+  </div>
+
+  <div class="buttons">
+   <button class="secondary" onclick="useGPSAsOrigin()">Usar GPS como partida</button>
+   <button class="secondary" onclick="drawRoute()">Traçar rota</button>
+  </div>
+
+  <div id="status">Aguardando localização GPS.</div>
+
+  <div class="stats">
+   <div class="stat"><small>Distância da rota</small><strong id="km">0,00 km</strong></div>
+   <div class="stat"><small>Valor estimado</small><strong id="price">R$ 8,00</strong></div>
+   <div class="stat"><small>Tempo estimado</small><strong id="eta">--</strong></div>
+   <div class="stat"><small>Distância GPS</small><strong id="gpsKm">0,00 km</strong></div>
+  </div>
+
+  <div class="card">
+   <div class="muted">Tarifa</div>
+   <strong>R$ 3,28 por km • Mínimo R$ 8,00</strong>
+   <div class="muted">Tarifa inicial R$ 0,00 • Sem cobrança por tempo parado.</div>
+  </div>
+
+  <div class="buttons">
+   <button class="green" id="startButton" onclick="startTrip()">Iniciar corrida</button>
+   <button class="red" id="finishButton" onclick="finishTrip()" disabled>Finalizar corrida</button>
+  </div>
+
+  <hr>
+
+  <h2>Faturamento</h2>
+  <div class="buttons">
+   <select id="period" onchange="renderRevenue()">
+    <option value="today">Hoje</option>
+    <option value="month">Este mês</option>
+    <option value="all">Tudo</option>
+   </select>
+   <button class="secondary" onclick="toggleValues()">◉ Ocultar valores</button>
+   <button class="secondary" onclick="exportCSV()">Exportar CSV</button>
+  </div>
+
+  <div class="card">
+   <div class="muted">Faturamento total</div>
+   <strong id="revenue" style="font-size:25px">R$ 0,00</strong>
+   <div class="muted" id="tripCount">0 corridas</div>
+  </div>
+
+  <h2>Histórico de corridas</h2>
+  <div id="history" class="muted">Nenhuma corrida registrada.</div>
+
+  <hr>
+  <h2>Mapa</h2>
+  <div class="buttons">
+   <button class="secondary" onclick="changeLayer('street')">Ruas</button>
+   <button class="secondary" onclick="changeLayer('satellite')">Satélite</button>
+   <button class="secondary" onclick="changeLayer('dark')">Escuro</button>
+  </div>
+  <div class="muted">
+   Mapa limitado à região de Bagé. Os nomes e números dependem dos dados disponíveis no OpenStreetMap.
+  </div>
+ </div>
 </section>
-<div class="backdrop" id="backdrop"></div>
-<aside class="drawer" id="drawer">
- <h2>Corrida Bagé</h2><p>Mapa, navegação e estimativa de tarifa</p>
- <div class="section">ESTILO DO MAPA</div>
- <button class="menu active" data-layer="street">🗺️ Esri World Street Map</button><button class="menu" data-layer="satellite">🛰️ Esri World Imagery</button><button class="menu" data-layer="dark">🌙 Carto Dark All</button>
- <div class="section">CORRIDAS E AJUSTES</div>
- <button class="menu" id="showHistory">🕘 Histórico de corridas</button><button class="menu" id="editFare">⚙️ Configurações / Tarifa</button>
- <p>Durante a viagem, o GPS é aceito somente com precisão de até 15 metros. Saltos incompatíveis são descartados. Mantenha a localização ativada.</p>
-</aside>
-<section class="screen" id="historyScreen"><div class="screenhead"><button class="back" data-close>‹</button><h2>Histórico de corridas</h2></div><p class="desc">Corridas finalizadas neste dispositivo.</p><div id="historyList"></div><button class="save" id="clearHistory" style="background:#334155;color:white">Apagar histórico</button></section>
-<section class="screen" id="fareScreen">
- <div class="screenhead"><button class="back" data-close>‹</button><h2>Configurações / Tarifa</h2></div>
- <p class="desc">O cálculo não cobra tempo parado. O ajuste de ETA é aprendido com corridas finalizadas normalmente.</p>
- <div class="card"><label for="baseFare">Valor fixo inicial (R$)</label><input id="baseFare" type="number" min="0" step=".01"></div>
- <div class="card"><label for="perKm">Valor por km rodado (R$)</label><input id="perKm" type="number" min="0" step=".01"></div>
- <div class="card"><label for="minimumFare">Corrida mínima (R$)</label><input id="minimumFare" type="number" min="0" step=".01"></div>
- <div class="card"><strong id="calibrationText">Ajuste de tempo: padrão (1.0)</strong><p class="desc" id="calibrationDetail">Ainda sem corridas válidas para calibração.</p><button class="menu" id="resetCalibration">↺ Zerar calibração de tempo</button></div>
- <button class="save" id="saveFare">Salvar tarifa</button>
-</section>
-<div class="toast" id="toast" role="status"></div>
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
 <script>
-(()=>{'use strict';
-const BOUNDS=L.latLngBounds([-31.95,-54.75],[-30.78,-53.55]),CENTER=[-31.3314,-54.1069],BBOX='-54.75,-31.95,-53.55,-30.78';
-const $=id=>document.getElementById(id),money=n=>Number(n||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'}),fmtDate=ms=>new Date(ms).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit',hour12:false});
-const read=(k,d)=>{try{const x=localStorage.getItem(k);return x?JSON.parse(x):d}catch(e){return d}};
-let fare=read('cb_fare',{base:0,perKm:3.28,min:8}),history=read('cb_history',[]),calibration=read('cb_calibration',[]);
-let origin=null,destination=null,routeLine=null,originMarker=null,destinationMarker=null,pickMode=null,searchTimers={},trip=null,watchId=null,wakeLock=null,lastAccepted=null,lastRerouteMs=0,validSpeeds=[],lastRouteDurationSec=null,lastRouteDistanceM=null,routeGeometry=null,vehicleMarker=null,hideBilling=read('cb_hide_billing',false),lastEtaUpdate=0,routeFetchBusy=false;
-const map=L.map('map',{zoomControl:false,minZoom:10,maxZoom:19,maxBounds:BOUNDS,maxBoundsViscosity:1,zoomSnap:.5}).setView(CENTER,13);L.control.zoom({position:'topright'}).addTo(map);
-const layers={street:L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Tiles © Esri'}),satellite:L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Tiles © Esri'}),dark:L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',{subdomains:'abcd',maxZoom:19,attribution:'© OpenStreetMap © CARTO'})};layers.street.addTo(map);
-function toast(s){const t=$('toast');t.textContent=s;t.classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>t.classList.remove('show'),2800)}
-function closeDrawer(){$('drawer').classList.remove('open');$('backdrop').classList.remove('open')}
-$('openMenu').onclick=()=>{$('drawer').classList.add('open');$('backdrop').classList.add('open')};$('backdrop').onclick=closeDrawer;$('resetMap').onclick=()=>map.setView(CENTER,13);
-document.querySelectorAll('[data-layer]').forEach(b=>b.onclick=()=>{Object.values(layers).forEach(l=>map.removeLayer(l));layers[b.dataset.layer].addTo(map);document.querySelectorAll('[data-layer]').forEach(x=>x.classList.toggle('active',x===b));closeDrawer()});
-function updateMarkers(){if(originMarker)map.removeLayer(originMarker);if(destinationMarker)map.removeLayer(destinationMarker);if(origin)originMarker=L.marker(origin.latlng).addTo(map).bindPopup('Origem: '+origin.name);if(destination)destinationMarker=L.marker(destination.latlng).addTo(map).bindPopup('Destino: '+destination.name)}
-function clearRoute(){if(routeLine)map.removeLayer(routeLine);routeLine=null;routeGeometry=null;lastRouteDurationSec=null;lastRouteDistanceM=null;$('startBtn').disabled=true;$('price').textContent=money(0);$('distance').textContent='— km';$('etaMinutes').textContent='— min';$('etaClock').textContent='—:—'}
-function setPoint(which,ll,name){const p={latlng:[ll.lat,ll.lng],name:name||`${ll.lat.toFixed(5)}, ${ll.lng.toFixed(5)}`};if(which==='origin'){origin=p;$('origin').value=p.name}else{destination=p;$('destination').value=p.name}updateMarkers();clearRoute()}
-$('mapPickBtn').onclick=()=>{pickMode=origin?'destination':'origin';toast('Toque no mapa para marcar '+(pickMode==='origin'?'a origem.':'o destino.'))};
-map.on('click',e=>{if(pickMode){setPoint(pickMode,e.latlng,pickMode==='origin'?'Origem marcada no mapa':'Destino marcado no mapa');toast('Ponto marcado.');pickMode=null}});
-document.querySelectorAll('[data-clear]').forEach(b=>b.onclick=()=>{const id=b.dataset.clear;$(id).value='';if(id==='origin')origin=null;else destination=null;updateMarkers();clearRoute();$(id+'Suggestions').hidden=true});
-$('swapBtn').onclick=()=>{[origin,destination]=[destination,origin];$('origin').value=origin?.name||'';$('destination').value=destination?.name||'';updateMarkers();clearRoute()};
-function featureName(f){const p=f.address||f.properties||{};return [p.road||p.name,p.house_number,p.suburb||p.neighbourhood||p.city_district,p.city||p.town||p.village].filter(Boolean).join(', ')||f.display_name||'Local encontrado'}
-async function searchPlaces(q){
- const nom='https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=7&countrycodes=br&viewbox=-54.75,-30.78,-53.55,-31.95&bounded=1&q='+encodeURIComponent(q+', Bagé, Rio Grande do Sul');
- try{const r=await fetch(nom,{headers:{'Accept-Language':'pt-BR'}});if(!r.ok)throw Error();const a=await r.json();const filtered=a.filter(x=>BOUNDS.contains([+x.lat,+x.lon]));if(filtered.length)return filtered.map(x=>({lat:+x.lat,lon:+x.lon,name:featureName(x)}))}catch(e){}
- const url='https://photon.komoot.io/api/?q='+encodeURIComponent(q+', Bagé, RS')+'&limit=8&lang=pt&bbox='+BBOX;const r=await fetch(url);if(!r.ok)throw Error('Busca indisponível');const j=await r.json();return(j.features||[]).filter(f=>BOUNDS.contains([f.geometry.coordinates[1],f.geometry.coordinates[0]])).map(f=>({lat:f.geometry.coordinates[1],lon:f.geometry.coordinates[0],name:featureName(f)}))
+const BAGÉ = [-31.3314, -54.1069];
+
+const map = L.map('map', {
+ center:BAGÉ,
+ zoom:14,
+ minZoom:11,
+ maxZoom:19,
+ maxBounds:[[-31.95,-54.75],[-30.78,-53.55]],
+ maxBoundsViscosity:1
+});
+
+const layers = {
+ street:L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{
+  maxZoom:19,attribution:'© OpenStreetMap contributors'
+ }),
+ satellite:L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{
+  maxZoom:19,attribution:'Tiles © Esri'
+ }),
+ dark:L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',{
+  maxZoom:19,attribution:'© OpenStreetMap © CARTO'
+ })
+};
+
+let currentLayer='street';
+layers.street.addTo(map);
+
+function changeLayer(name){
+ if(layers[currentLayer])map.removeLayer(layers[currentLayer]);
+ currentLayer=name;
+ layers[name].addTo(map);
 }
-['origin','destination'].forEach(id=>{$(id).addEventListener('input',()=>{const q=$(id).value.trim(),box=$(id+'Suggestions');clearTimeout(searchTimers[id]);if(q.length<3){box.hidden=true;return}searchTimers[id]=setTimeout(async()=>{try{const a=await searchPlaces(q);box.innerHTML='';if(!a.length){box.textContent='Nenhum resultado encontrado em Bagé.'}a.forEach(p=>{const b=document.createElement('button');b.type='button';b.textContent=p.name;b.onclick=()=>{setPoint(id,L.latLng(p.lat,p.lon),p.name);box.hidden=true;map.setView([p.lat,p.lon],16)};box.appendChild(b)});box.hidden=false}catch(e){box.textContent='Falha na busca. Verifique a internet.';box.hidden=false}},450)})});
-document.addEventListener('click',e=>{if(!e.target.closest('.fieldwrap')){$('originSuggestions').hidden=true;$('destinationSuggestions').hidden=true}});
-function median(a){if(!a.length)return 1;const s=[...a].sort((x,y)=>x-y),m=Math.floor(s.length/2);return s.length%2?s[m]:(s[m-1]+s[m])/2}
-function factor(){if(!calibration.length)return 1;return Math.max(.75,Math.min(1.8,median(calibration.map(x=>x.ratio))))}
-function calcFare(km){return Math.max(Number(fare.min)||0,(Number(fare.base)||0)+km*(Number(fare.perKm)||0))}
-function renderTotal(){const total=history.reduce((s,x)=>s+(Number(x.valorFinal)||0),0);$('totalValue').textContent=hideBilling?'R$ ••••':money(total);$('eyeBtn').textContent=hideBilling?'◌':'◉';$('eyeBtn').setAttribute('aria-label',hideBilling?'Mostrar faturamento':'Ocultar faturamento')}
-$('eyeBtn').onclick=()=>{hideBilling=!hideBilling;localStorage.setItem('cb_hide_billing',JSON.stringify(hideBilling));renderTotal();if($('historyScreen').classList.contains('show'))renderHistory()};
-function setETA(seconds){if(!Number.isFinite(seconds)||seconds<0)return;const mins=Math.max(0,Math.ceil(seconds/60)),arrival=new Date(Date.now()+seconds*1000);$('etaMinutes').textContent=mins+' min';$('etaClock').textContent=arrival.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit',hour12:false})}
-async function osrmRoute(from,to){
- const c=`${from[1]},${from[0]};${to[1]},${to[0]}`,u=`https://router.project-osrm.org/route/v1/driving/${c}?overview=full&geometries=geojson&annotations=duration,distance`;
- const r=await fetch(u);if(!r.ok)throw Error('Serviço de rotas indisponível');const j=await r.json();if(j.code!=='Ok'||!j.routes?.[0])throw Error('Rota de carro não encontrada');return j.routes[0]
+
+let originPoint=null,destinationPoint=null;
+let routeLayer=null,gpsMarker=null,accuracyCircle=null;
+let gpsWatch=null,lastGPS=null;
+let tripActive=false,tripStart=null,tripDistance=0;
+let routeKm=0,routeEta=0,baseEta=0;
+let gpsPoints=[];
+let hiddenValues=false;
+let wakeLock=null;
+
+let trips=JSON.parse(localStorage.getItem('bageTrips')||'[]');
+let etaRatios=JSON.parse(localStorage.getItem('bageEtaRatios')||'[]');
+
+const money=n=>n.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const kmText=n=>n.toFixed(2).replace('.',',')+' km';
+
+function setStatus(t){document.getElementById('status').textContent=t}
+
+function fare(km){return Math.max(8,km*3.28)}
+
+function saveTrips(){
+ localStorage.setItem('bageTrips',JSON.stringify(trips));
+ localStorage.setItem('bageEtaRatios',JSON.stringify(etaRatios));
 }
-$('routeBtn').onclick=async()=>{if(!origin||!destination){toast('Informe origem e destino.');return}const b=$('routeBtn');b.disabled=true;b.textContent='Consultando…';try{const r=await osrmRoute(origin.latlng,destination.latlng);if(routeLine)map.removeLayer(routeLine);routeGeometry=r.geometry;routeLine=L.geoJSON(routeGeometry,{style:{color:'#10b981',weight:6,opacity:.95}}).addTo(map);lastRouteDurationSec=r.duration;lastRouteDistanceM=r.distance;const km=r.distance/1000;$('distance').textContent=km.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})+' km';$('price').textContent=money(calcFare(km));setETA(r.duration*factor());$('startBtn').disabled=false;$('hint').textContent=`Rota consultada. Fator de tempo aplicado: ${factor().toFixed(2)}×. Inicie quando estiver pronto.`;map.fitBounds(routeLine.getBounds().pad(.15),{maxZoom:17})}catch(e){toast(e.message)}finally{b.disabled=false;b.textContent='Consultar rota e tarifa'}};
-function haversine(a,b){const R=6371000,rad=x=>x*Math.PI/180,dLat=rad(b[0]-a[0]),dLon=rad(b[1]-a[1]),x=Math.sin(dLat/2)**2+Math.cos(rad(a[0]))*Math.cos(rad(b[0]))*Math.sin(dLon/2)**2;return 2*R*Math.asin(Math.sqrt(x))}
-function pointSegmentDistance(p,a,b){const lat0=p[0]*Math.PI/180,kx=111320*Math.cos(lat0),ky=110540;const xy=q=>[q[1]*kx,q[0]*ky],P=xy(p),A=xy(a),B=xy(b),dx=B[0]-A[0],dy=B[1]-A[1],t=Math.max(0,Math.min(1,((P[0]-A[0])*dx+(P[1]-A[1])*dy)/(dx*dx+dy*dy||1)));return Math.hypot(P[0]-(A[0]+t*dx),P[1]-(A[1]+t*dy))}
-function distanceToRoute(p,coords){let best=Infinity;for(let i=1;i<coords.length;i++){const a=[coords[i-1][1],coords[i-1][0]],b=[coords[i][1],coords[i][0]];best=Math.min(best,pointSegmentDistance(p,a,b))}return best}
-function requestWakeLock(){if('wakeLock'in navigator)navigator.wakeLock.request('screen').then(x=>wakeLock=x).catch(()=>{})}
-async function releaseWakeLock(){try{if(wakeLock)await wakeLock.release()}catch(e){}wakeLock=null}
-function startTrip(){
- if(!origin||!destination||!routeGeometry||!lastRouteDurationSec){toast('Consulte a rota antes de iniciar.');return}
- trip={inicioMs:Date.now(),fimMs:null,plannedKm:lastRouteDistanceM/1000,baseDurationSec:lastRouteDurationSec,plannedDurationMin:lastRouteDurationSec/60,realM:0,normal:true,origin:origin.name,destination:destination.name};lastAccepted=null;validSpeeds=[];lastRerouteMs=0;lastEtaUpdate=Date.now();$('startBtn').disabled=true;$('finishBtn').disabled=false;$('routeBtn').disabled=true;$('mapPickBtn').disabled=true;$('hint').textContent='Viagem em andamento. GPS ativo; confirmação de chegada é manual.';requestWakeLock();
- if(!navigator.geolocation){toast('Este navegador não oferece GPS.');return}
- watchId=navigator.geolocation.watchPosition(onPosition,err=>{$('hint').textContent='Sem leitura GPS válida no momento. '+(err.code===1?'Permita o acesso à localização.':'Aguardando sinal GPS.');fallbackETA()}, {enableHighAccuracy:true,maximumAge:0,timeout:15000});
+
+function distance(a,b){
+ const R=6371000;
+ const rad=x=>x*Math.PI/180;
+ const dLat=rad(b[0]-a[0]),dLon=rad(b[1]-a[1]);
+ const x=Math.sin(dLat/2)**2+
+ Math.cos(rad(a[0]))*Math.cos(rad(b[0]))*Math.sin(dLon/2)**2;
+ return 2*R*Math.atan2(Math.sqrt(x),Math.sqrt(1-x));
 }
-function onPosition(pos){
- if(!trip)return;const c=pos.coords,now=Date.now(),ll=[c.latitude,c.longitude],acc=Number(c.accuracy);
- if(!Number.isFinite(acc)||acc>15||!BOUNDS.contains(ll)){fallbackETA();return}
- if(lastAccepted){const dt=(now-lastAccepted.time)/1000,dm=haversine(lastAccepted.ll,ll);const maxJump=Math.max(35,Math.min(140,dt*18+acc+lastAccepted.acc));if(dt<=0||dm>maxJump){fallbackETA();return}
-  if(dt>=1&&dm/dt<=45){validSpeeds.push({time:now,speed:dm/dt});validSpeeds=validSpeeds.filter(x=>now-x.time<=60000);trip.realM+=dm}
+
+async function geocode(text){
+ // Photon primeiro; Nominatim como alternativa.
+ try{
+  const u='https://photon.komoot.io/api/?q='+encodeURIComponent(text+', Bagé, RS, Brasil')+'&limit=5&lang=pt';
+  const r=await fetch(u);
+  if(!r.ok)throw Error();
+  const d=await r.json();
+  if(d.features?.length){
+   return d.features.map(f=>({
+    lat:f.geometry.coordinates[1],
+    lon:f.geometry.coordinates[0],
+    label:formatAddress(f.properties)
+   }));
+  }
+ }catch(e){}
+
+ try{
+  const u='https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=5&q='+
+  encodeURIComponent(text+', Bagé, RS, Brasil');
+  const r=await fetch(u);
+  if(!r.ok)throw Error();
+  const d=await r.json();
+  return d.map(x=>({lat:+x.lat,lon:+x.lon,label:x.display_name}));
+ }catch(e){
+  alert('Não foi possível pesquisar o endereço. Tente novamente.');
+  return [];
  }
- lastAccepted={ll,time:now,acc};if(vehicleMarker)vehicleMarker.setLatLng(ll);else vehicleMarker=L.circleMarker(ll,{radius:7,color:'#fff',weight:2,fillColor:'#3b82f6',fillOpacity:1}).addTo(map);
- const off=routeGeometry?distanceToRoute(ll,routeGeometry.coordinates):Infinity;
- if(now-lastRerouteMs>=20000||off>60)refreshRemainingRoute(ll,now);
- else if(now-lastEtaUpdate>5000)fallbackETA();
 }
-function fallbackETA(){
- if(!trip)return;const now=Date.now(),remain=routeGeometry?Math.max(0,lastRouteDistanceM/1000-trip.realM/1000):0;
- const speeds=validSpeeds.filter(x=>now-x.time<=60000).map(x=>x.speed);let sec;
- if(speeds.length){const avg=speeds.reduce((a,b)=>a+b,0)/speeds.length;sec=remain*1000/Math.max(avg,1)}
- else sec=lastRouteDurationSec?lastRouteDurationSec*factor():trip.baseDurationSec*factor();
- setETA(sec);$('hint').textContent='ETA estimado por velocidade GPS recente ou último ajuste calibrado.';lastEtaUpdate=now;
+
+function formatAddress(p){
+ return [p.name,p.street,p.housenumber,p.suburb,p.district,p.city].filter(Boolean).join(', ');
 }
-async function refreshRemainingRoute(ll,now){
- if(routeFetchBusy||!trip)return;if(now-lastRerouteMs<20000&&distanceToRoute(ll,routeGeometry.coordinates)<=60)return;
- routeFetchBusy=true;lastRerouteMs=now;
- try{const r=await osrmRoute(ll,destination.latlng);if(!trip)return;lastRouteDurationSec=r.duration;lastRouteDistanceM=r.distance;routeGeometry=r.geometry;setETA(r.duration*factor());lastEtaUpdate=Date.now();$('hint').textContent='Rota restante atualizada pelo OSRM. GPS aceito com precisão de até 15 m.'}
- catch(e){fallbackETA()}finally{routeFetchBusy=false}
+
+async function searchAddress(field){
+ const input=document.getElementById(field);
+ const q=input.value.trim();
+ if(!q){alert('Digite um endereço.');return}
+ setStatus('Pesquisando endereço...');
+ const results=await geocode(q);
+ const box=document.getElementById('suggestions');
+ box.innerHTML='';
+ if(!results.length){setStatus('Endereço não encontrado.');return}
+
+ results.forEach(item=>{
+  const div=document.createElement('div');
+  div.className='suggestion';
+  div.textContent=item.label;
+  div.onclick=()=>{
+   input.value=item.label;
+   const point=[item.lat,item.lon];
+   if(field==='origin'){
+    originPoint=point;
+    if(originMarker)map.removeLayer(originMarker);
+    originMarker=L.marker(point).addTo(map).bindPopup('Partida');
+   }else{
+    destinationPoint=point;
+    if(destinationMarker)map.removeLayer(destinationMarker);
+    destinationMarker=L.marker(point).addTo(map).bindPopup('Chegada');
+   }
+   map.setView(point,17);
+   box.innerHTML='';
+   setStatus('Endereço selecionado.');
+  };
+  box.appendChild(div);
+ });
+ setStatus(results.length+' resultado(s) encontrado(s).');
 }
-async function finishTrip(normal=true){
- if(!trip)return;const fimMs=Date.now();trip.fimMs=fimMs;trip.normal=normal;if(watchId!==null){navigator.geolocation.clearWatch(watchId);watchId=null}await releaseWakeLock();
- const duracaoRealMin=Math.max(1,Math.round((fimMs-trip.inicioMs)/60000)),distRealKm=trip.realM/1000,valorFinal=calcFare(trip.plannedKm);
- const record={inicioMs:trip.inicioMs,fimMs,encerramento:fmtDate(fimMs),origem:trip.origin,destino:trip.destination,distanciaPlanejadaKm:trip.plannedKm,distanciaRealKm:distRealKm,duracaoPrevistaInicialMin:trip.plannedDurationMin,duracaoRealMin,valorFinal,encerradaNormalmente:normal};
- history.unshift(record);history=history.slice(0,200);localStorage.setItem('cb_history',JSON.stringify(history));
- if(normal&&trip.plannedDurationMin>=2&&duracaoRealMin>=1){const ratio=duracaoRealMin/(trip.baseDurationSec/60);if(ratio>=.5&&ratio<=2.5){calibration.push({ratio,at:fimMs});calibration=calibration.slice(-30);localStorage.setItem('cb_calibration',JSON.stringify(calibration))}}
- trip=null;if(vehicleMarker){map.removeLayer(vehicleMarker);vehicleMarker=null}$('finishBtn').disabled=true;$('startBtn').disabled=false;$('routeBtn').disabled=false;$('mapPickBtn').disabled=false;$('hint').textContent='Viagem finalizada e salva no histórico.';renderTotal();toast('Viagem finalizada. '+money(valorFinal));$('etaMinutes').textContent='Finalizada';$('etaClock').textContent='—:—';
+
+let originMarker=null,destinationMarker=null;
+
+// Sugestões de endereço ao digitar, sem alterar o texto automaticamente.
+['origin','destination'].forEach(id=>{
+ let timer;
+ document.getElementById(id).addEventListener('keydown',e=>{
+  if(e.key==='Enter')searchAddress(id);
+ });
+});
+
+async function drawRoute(){
+ if(!originPoint||!destinationPoint){
+  alert('Pesquise e selecione a partida e a chegada.');
+  return;
+ }
+ setStatus('Calculando rota...');
+ try{
+  const coords=originPoint[1]+','+originPoint[0]+';'+destinationPoint[1]+','+destinationPoint[0];
+  const url='https://router.project-osrm.org/route/v1/driving/'+coords+
+  '?overview=full&geometries=geojson&steps=true';
+  const r=await fetch(url);
+  const d=await r.json();
+  if(d.code!=='Ok'||!d.routes?.length)throw Error();
+  const route=d.routes[0];
+  routeKm=route.distance/1000;
+  baseEta=route.duration/60;
+  routeEta=adjustedEta(baseEta);
+  if(routeLayer)map.removeLayer(routeLayer);
+  routeLayer=L.geoJSON(route.geometry,{style:{color:'#2588ff',weight:6,opacity:.9}}).addTo(map);
+  map.fitBounds(routeLayer.getBounds(),{padding:[35,100]});
+  updateStats();
+  collapsePanel();
+  setStatus('Rota calculada. Confira e inicie quando estiver pronto.');
+ }catch(e){
+  setStatus('Falha ao calcular rota. Tente novamente.');
+ }
 }
-$('startBtn').onclick=startTrip;$('finishBtn').onclick=()=>{if(confirm('Confirmar chegada e finalizar esta viagem?'))finishTrip(true)};
-$('gpsBtn').onclick=()=>{if(!navigator.geolocation){toast('GPS indisponível.');return}navigator.geolocation.getCurrentPosition(p=>{const ll=[p.coords.latitude,p.coords.longitude];if(!BOUNDS.contains(ll)){toast('Localização fora da área de Bagé.');return}map.setView(ll,17);L.circleMarker(ll,{radius:8,color:'#fff',weight:3,fillColor:'#3b82f6',fillOpacity:1}).addTo(map).bindPopup('Sua localização').openPopup()},()=>toast('Não foi possível obter sua localização.'),{enableHighAccuracy:true,timeout:12000,maximumAge:0})};
-function showScreen(id){closeDrawer();$('mainPanel').style.display='none';$(id).classList.add('show')}function hideScreens(){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('show'));$('mainPanel').style.display=''}
-document.querySelectorAll('[data-close]').forEach(b=>b.onclick=hideScreens);
-function updateCalibrationUI(){const f=factor(),pct=Math.round((f-1)*100),sign=pct>0?'+':'';$('calibrationText').textContent=`Ajuste de tempo: ${sign}${pct}% baseado em ${calibration.length} corrida${calibration.length===1?'':'s'}`;$('calibrationDetail').textContent=calibration.length?`Fator mediano aplicado: ${f.toFixed(2)}× (limitado entre 0,75× e 1,80×).`:'Ainda sem corridas válidas para calibração; fator padrão 1,00×.'}
-$('editFare').onclick=()=>{$('baseFare').value=Number(fare.base).toFixed(2);$('perKm').value=Number(fare.perKm).toFixed(2);$('minimumFare').value=Number(fare.min).toFixed(2);updateCalibrationUI();showScreen('fareScreen')};
-$('saveFare').onclick=()=>{const v=[$('baseFare').value,$('perKm').value,$('minimumFare').value].map(Number);if(v.some(x=>!Number.isFinite(x)||x<0)){toast('Informe valores válidos e não negativos.');return}fare={base:v[0],perKm:v[1],min:v[2]};localStorage.setItem('cb_fare',JSON.stringify(fare));hideScreens();toast('Tarifa salva.')};
-$('resetCalibration').onclick=()=>{if(confirm('Zerar o histórico de calibração e voltar ao fator 1,00×?')){calibration=[];localStorage.setItem('cb_calibration','[]');updateCalibrationUI();toast('Calibração zerada.')}};
-function renderHistory(){const box=$('historyList');box.innerHTML='';if(!history.length){box.textContent='Ainda não há corridas finalizadas.';return}history.forEach(x=>{const el=document.createElement('div');el.className='historyitem';const title=document.createElement('strong');title.textContent=x.origem+' → '+x.destino;const lines=[`Encerramento: ${x.encerramento||fmtDate(x.fimMs||Date.now())}`,`Distância planejada: ${(x.distanciaPlanejadaKm||0).toFixed(2)} km`,`Distância real percorrida: ${(x.distanciaRealKm||0).toFixed(2)} km`,`Duração prevista inicial: ${(x.duracaoPrevistaInicialMin||0).toFixed(1)} min`,`Duração real: ${x.duracaoRealMin||0} min`,`Valor final cobrado: ${hideBilling?'R$ ••••':money(x.valorFinal)}`];el.appendChild(title);lines.forEach(t=>{const s=document.createElement('small');s.textContent=t;el.appendChild(s)});box.appendChild(el)})}
-$('showHistory').onclick=()=>{renderHistory();showScreen('historyScreen')};$('clearHistory').onclick=()=>{if(confirm('Apagar todo o histórico de corridas?')){history=[];localStorage.setItem('cb_history','[]');renderHistory();renderTotal();toast('Histórico apagado.')}};
-renderTotal();updateCalibrationUI();map.on('drag',()=>map.panInsideBounds(BOUNDS,{animate:false}));
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&trip&&'wakeLock'in navigator)requestWakeLock()});
-})();
+
+function median(arr){
+ if(!arr.length)return 1;
+ const s=[...arr].sort((a,b)=>a-b);
+ const m=Math.floor(s.length/2);
+ return s.length%2?s[m]:(s[m-1]+s[m])/2;
+}
+
+function adjustedEta(minutes){
+ if(etaRatios.length<3)return minutes;
+ const ratio=Math.max(.75,Math.min(1.8,median(etaRatios.slice(-30))));
+ return minutes*ratio;
+}
+
+function updateStats(){
+ document.getElementById('km').textContent=kmText(routeKm);
+ document.getElementById('price').textContent=money(fare(routeKm));
+ document.getElementById('eta').textContent=Math.round(routeEta)+' min';
+}
+
+function useGPSAsOrigin(){
+ if(!lastGPS){startGPS();setStatus('Aguardando GPS para usar como partida.');return}
+ originPoint=lastGPS;
+ document.getElementById('origin').value='Minha localização atual';
+ if(originMarker)map.removeLayer(originMarker);
+ originMarker=L.marker(originPoint).addTo(map).bindPopup('Partida pelo GPS');
+ map.setView(originPoint,17);
+}
+
+function startGPS(){
+ if(!navigator.geolocation){
+  setStatus('GPS não disponível neste aparelho.');
+  return;
+ }
+ if(gpsWatch!==null)return;
+
+ gpsWatch=navigator.geolocation.watchPosition(pos=>{
+  const p=pos.coords;
+  if(p.accuracy>15){
+   setStatus('GPS com precisão de '+Math.round(p.accuracy)+' m. Aguardando precisão de até 15 m.');
+   return;
+  }
+
+  const current=[p.latitude,p.longitude];
+  lastGPS=current;
+
+  if(!gpsMarker){
+   gpsMarker=L.circleMarker(current,{
+    radius:8,color:'#fff',weight:3,fillColor:'#1687ff',fillOpacity:1
+   }).addTo(map).bindPopup('Sua localização');
+   accuracyCircle=L.circle(current,{radius:p.accuracy,color:'#1687ff',weight:1,fillOpacity:.08}).addTo(map);
+  }else{
+   gpsMarker.setLatLng(current);
+   accuracyCircle.setLatLng(current).setRadius(p.accuracy);
+  }
+
+  if(tripActive){
+   if(gpsPoints.length){
+    const prev=gpsPoints[gpsPoints.length-1];
+    const delta=distance(prev,current);
+    // Descarta saltos incompatíveis com deslocamento real.
+    if(delta<100){
+     tripDistance+=delta/1000;
+     gpsPoints.push(current);
+    }
+   }else{
+    gpsPoints.push(current);
+   }
+   document.getElementById('gpsKm').textContent=kmText(tripDistance);
+   updateFloatingConfirm();
+  }
+
+  document.getElementById('miniSummary').textContent=
+   'GPS ativo • Precisão '+Math.round(p.accuracy)+' m';
+  setStatus('GPS ativo. Precisão: '+Math.round(p.accuracy)+' m.');
+ },err=>{
+  setStatus('Erro no GPS: '+err.message);
+ },{enableHighAccuracy:true,maximumAge:0,timeout:20000});
+}
+
+async function acquireWakeLock(){
+ try{
+  if('wakeLock' in navigator)wakeLock=await navigator.wakeLock.request('screen');
+ }catch(e){}
+}
+
+document.addEventListener('visibilitychange',()=>{
+ if(document.visibilityState==='visible'&&tripActive)acquireWakeLock();
+});
+
+function startTrip(){
+ if(!originPoint||!destinationPoint||!routeLayer){
+  alert('Primeiro selecione os endereços e trace a rota.');
+  return;
+ }
+ if(tripActive)return;
+ tripActive=true;
+ tripStart=Date.now();
+ tripDistance=0;
+ gpsPoints=[];
+ startGPS();
+ acquireWakeLock();
+ document.getElementById('startButton').disabled=true;
+ document.getElementById('finishButton').disabled=false;
+ collapsePanel();
+ setStatus('Corrida iniciada. Aguardando pontos GPS válidos.');
+}
+
+function updateFloatingConfirm(){
+ if(!tripActive||!destinationPoint)return;
+ const close=distance(lastGPS,destinationPoint)<=40;
+ document.getElementById('floatingConfirm').style.display=
+  close&&document.getElementById('panel').classList.contains('collapsed')?'block':'none';
+}
+
+function finishTrip(){
+ if(!tripActive)return;
+ const end=Date.now();
+ const duration=(end-tripStart)/60000;
+ // Usa distância GPS válida; rota estimada como alternativa se não houver amostras suficientes.
+ const km= gpsPoints.length>=2 ? tripDistance : routeKm;
+ const value=fare(km);
+
+ const trip={
+  date:new Date(end).toISOString(),
+  start:tripStart,
+  end,
+  km,
+  duration,
+  value,
+  baseEta,
+  valid:baseEta>=2&&duration>=1
+ };
+
+ trips.unshift(trip);
+
+ if(trip.valid){
+  const ratio=duration/baseEta;
+  if(ratio>=.5&&ratio<=2.5){
+   etaRatios.push(ratio);
+   etaRatios=etaRatios.slice(-30);
+  }
+ }
+
+ saveTrips();
+ tripActive=false;
+ if(gpsWatch!==null){
+  navigator.geolocation.clearWatch(gpsWatch);
+  gpsWatch=null;
+ }
+ if(wakeLock){wakeLock.release().catch(()=>{});wakeLock=null}
+
+ document.getElementById('startButton').disabled=false;
+ document.getElementById('finishButton').disabled=true;
+ document.getElementById('floatingConfirm').style.display='none';
+ setStatus('Corrida finalizada. Valor: '+money(value));
+ renderRevenue();
+}
+
+function renderRevenue(){
+ const period=document.getElementById('period').value;
+ const now=new Date();
+ const selected=trips.filter(t=>{
+  const d=new Date(t.end);
+  if(period==='today')return d.toDateString()===now.toDateString();
+  if(period==='month')return d.getMonth()===now.getMonth()&&d.getFullYear()===now.getFullYear();
+  return true;
+ });
+ const total=selected.reduce((s,t)=>s+t.value,0);
+ document.getElementById('revenue').textContent=hiddenValues?'R$ ••••':money(total);
+ document.getElementById('tripCount').textContent=selected.length+' corridas';
+ document.getElementById('history').innerHTML=selected.length?selected.map(t=>{
+  const d=new Date(t.end).toLocaleString('pt-BR');
+  return `<div class="card">
+   <strong>${d}</strong><br>
+   ${kmText(t.km)} • ${hiddenValues?'R$ ••••':money(t.value)}<br>
+   <span class="muted">Duração: ${Math.round(t.duration)} min</span>
+  </div>`;
+ }).join(''):'Nenhuma corrida registrada.';
+}
+
+function toggleValues(){
+ hiddenValues=!hiddenValues;
+ renderRevenue();
+}
+
+function exportCSV(){
+ const rows=[['Data','Distancia km','Duracao min','Valor']];
+ trips.forEach(t=>rows.push([
+  new Date(t.end).toLocaleString('pt-BR'),
+  t.km.toFixed(2),
+  t.duration.toFixed(1),
+  t.value.toFixed(2)
+ ]));
+ const csv=rows.map(r=>r.join(';')).join('\n');
+ const blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'});
+ const a=document.createElement('a');
+ a.href=URL.createObjectURL(blob);
+ a.download='corridas-bage.csv';
+ a.click();
+ URL.revokeObjectURL(a.href);
+}
+
+// Painel retrátil com arraste por Pointer Events.
+const panel=document.getElementById('panel');
+const handle=document.getElementById('handle');
+let pointerStart=null,dragged=false;
+
+function expandPanel(){
+ panel.classList.remove('collapsed');
+ document.getElementById('floatingConfirm').style.display='none';
+ setTimeout(()=>map.invalidateSize(),280);
+}
+function collapsePanel(){
+ panel.classList.add('collapsed');
+ setTimeout(()=>{map.invalidateSize();updateFloatingConfirm()},280);
+}
+function togglePanel(){
+ panel.classList.contains('collapsed')?expandPanel():collapsePanel();
+}
+
+handle.addEventListener('pointerdown',e=>{
+ pointerStart={y:e.clientY,start:Date.now()};
+ dragged=false;
+ handle.setPointerCapture(e.pointerId);
+});
+handle.addEventListener('pointermove',e=>{
+ if(!pointerStart)return;
+ const delta=e.clientY-pointerStart.y;
+ if(Math.abs(delta)>10)dragged=true;
+});
+handle.addEventListener('pointerup',e=>{
+ if(!pointerStart)return;
+ const delta=e.clientY-pointerStart.y;
+ if(Math.abs(delta)>35){
+  delta<0?expandPanel():collapsePanel();
+ }else if(!dragged){
+  togglePanel();
+ }
+ pointerStart=null;
+});
+handle.addEventListener('click',()=>{});
+
+// Reverse geocoding: consulta nomes de locais próximos ao tocar no mapa.
+// Não altera os campos de origem/destino.
+let reverseTimer=null;
+map.on('click',async e=>{
+ if(map.getZoom()<17)return;
+ clearTimeout(reverseTimer);
+ reverseTimer=setTimeout(async()=>{
+  try{
+   const u='https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=18&addressdetails=1&lat='+
+    e.latlng.lat+'&lon='+e.latlng.lng;
+   const r=await fetch(u);
+   const d=await r.json();
+   if(d.display_name){
+    L.popup().setLatLng(e.latlng).setContent(
+     '<b>Local identificado</b><br>'+d.display_name
+    ).openOn(map);
+   }
+  }catch(err){}
+ },500);
+});
+
+startGPS();
+renderRevenue();
+setTimeout(()=>map.invalidateSize(),300);
 </script>
 </body>
-</html>'''
-path = Path("/mnt/data/index.html")
-path.write_text(html, encoding="utf-8")
-print(f"Atualizado: {path} — {path.stat().st_size:,} bytes")
+</html>
